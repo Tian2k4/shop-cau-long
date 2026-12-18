@@ -1,2 +1,92 @@
-# shop-xe-dap
-Đồ án cuối kỳ: Shop bán xe đạp và phụ kiện (PHP / Laravel)
+# Shop xe đạp · Nhóm 6767
+
+Bộ khung PHP/Laravel cho đồ án cuối kỳ. Mã nguồn Laravel nằm trong `app-web/`.
+
+Nhóm có 6 thành viên, nhóm trưởng là Phạm Ngọc Tân. Hạn nộp mã nguồn và báo cáo PDF trước buổi báo cáo ngày 11/01/2027.
+
+## Yêu cầu đồ án
+
+- Backend đã chọn PHP + Laravel. Frontend chờ chọn ReactJS hoặc VueJS; cơ sở dữ liệu chờ chọn MySQL hoặc PostgreSQL. Blade và SQLite hiện chỉ phục vụ bộ khung local.
+- Có vai trò Admin và User, CRUD theo quyền. Admin quản lý xe đạp, phụ kiện, thông tin và giá sản phẩm; phạm vi CRUD của User cần được nhóm xác định.
+- Khách hàng xem và mua sản phẩm; đăng nhập bằng username/password, Google và Facebook, có đăng xuất.
+- Gửi email qua Mailtrap, thanh toán qua Stripe và chatbot tư vấn theo dữ liệu sản phẩm, khoảng giá, khuyến mãi.
+- Báo cáo gồm thông tin nhóm, thiết kế cơ sở dữ liệu, quan hệ giữa các bảng và mô tả chức năng. Được dùng AI hỗ trợ, không sao chép nguyên dự án; mỗi thành viên cần hiểu phần mình làm để demo.
+
+Phạm vi hiện tại chỉ là chạy trang chào Laravel. Chưa triển khai các chức năng trên; cần nhóm chốt frontend và cơ sở dữ liệu trước khi tích hợp.
+
+| Thư mục | Nội dung |
+| --- | --- |
+| `app-web/app/` | Controller, model và logic ứng dụng |
+| `app-web/routes/` | Định nghĩa đường dẫn web |
+| `app-web/resources/views/` | Giao diện Blade, hiện có trang chào |
+| `app-web/database/` | Migration và dữ liệu mẫu |
+| `app-web/public/` | Điểm vào của ứng dụng web |
+
+## Chạy trên máy
+
+Cần PHP **8.4.1 trở lên** để cài đúng các phiên bản trong `app-web/composer.lock` hiện tại; đã kiểm tra trên PHP 8.5.12. `composer.json` cho phép PHP từ 8.3, nhưng một số dependency đã khóa yêu cầu phiên bản cao hơn. Cài Composer và đưa vào PATH trên máy mỗi thành viên; `.tools/` không được chia sẻ qua Git. Script dùng Composer trong `.tools/` nếu có, hoặc Composer trong PATH. Mở terminal PowerShell ở thư mục gốc và chạy:
+
+```powershell
+.\bootstrap.ps1
+cd app-web
+php artisan serve
+```
+
+Nếu PowerShell chặn chạy script, dùng lệnh sau cho riêng lần cài đặt này, rồi chạy Laravel như trên:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\bootstrap.ps1
+```
+
+Khi dùng Composer đi kèm, script thử nạp extension ZIP cho tiến trình Composer nếu PHP chưa bật ZIP; không sửa `php.ini` của XAMPP.
+
+Nếu dùng Composer cài hệ thống, PHP cần bật extension ZIP hoặc máy có `unzip`/`7z` để giải nén dependency. Mỗi máy tự tạo `.env`, APP_KEY và SQLite local qua `bootstrap.ps1`; script giữ APP_KEY đã có. Dùng `composer install` theo lock file, không dùng `composer update` chỉ để khởi động dự án.
+
+Nếu VS Code chưa tìm thấy PHP và máy dùng XAMPP tại `D:\xampp`, thay dòng cuối bằng:
+
+```powershell
+& 'D:\xampp\php\php.exe' artisan serve
+```
+
+Mở http://127.0.0.1:8000. Trang chào dùng Blade và hiển thị ngay sau khi cài dependency PHP, không cần build CSS hoặc JS.
+
+## Làm việc nhóm
+
+Mỗi thành viên nhận lời mời Collaborator, chuyển sang nhánh mang tên mình và mở Pull Request về `main` khi hoàn thành. [Danh sách nhánh GitHub](https://github.com/Tian2k4/shop-xe-dap/branches/all)
+
+Nếu đã clone repo, lưu hoặc commit công việc đang làm trước khi cập nhật. Trên nhánh cá nhân, lấy bộ khung mới từ `main`:
+
+```powershell
+git fetch origin
+git merge origin/main
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\bootstrap.ps1
+```
+
+Nếu chưa có repo trên máy:
+
+```powershell
+git clone https://github.com/Tian2k4/shop-xe-dap.git
+cd shop-xe-dap
+git switch <ten-nhanh-ca-nhan>
+git merge origin/main
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\bootstrap.ps1
+```
+
+Thay `<ten-nhanh-ca-nhan>` bằng đúng nhánh thành viên trong [quy trình Git](docs/git-workflow.md). `.env`, `vendor/`, `node_modules/`, `.tools/` và SQLite local không nằm trong repo; mỗi máy tự chuẩn bị môi trường.
+
+## Agent workflow
+
+Workflow hỗ trợ lập trình được điều chỉnh từ Godine: đọc yêu cầu và quyết định cũ → proposal/nguồn duyệt → plan/status → triển khai → kiểm chứng và review → lưu bài học. Codex đọc [AGENTS.md](AGENTS.md); Claude Code có [CLAUDE.md](CLAUDE.md) và bốn skill trong `.claude/skills/`. Agent khác đọc hướng dẫn chung và skill tương ứng trực tiếp.
+
+Xem [quy trình và ví dụ sử dụng](docs/workflow.md), [bộ nhớ quyết định](.agents/notes/README.md) và [quy trình Git của nhóm](docs/git-workflow.md). Đây là workflow cho trợ lý trong editor/CLI; không khởi chạy dịch vụ agent, không cài chatbot vào website và không tự commit/push.
+
+Ví dụ giao việc: “Phân tích và viết proposal cho chức năng quản lý sản phẩm, chưa code”; “Triển khai proposal `<id>` đã duyệt”; “Tiếp tục `<id>` từ status”; hoặc “Review thay đổi hiện tại, chưa commit/push”.
+
+Kiểm bộ khung và note từ thư mục gốc, không cài thêm dependency:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\check.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\notes-index.ps1
+```
+
+Khi Laravel đang chạy, thêm `-CheckHttp` vào lệnh `check.ps1` để kiểm trang chào HTTP 200 và đúng tên nhóm. Dùng `-Filter <test>` khi chỉ cần chạy test liên quan. Việc chỉ sửa tài liệu không bắt buộc chạy toàn bộ kiểm tra Laravel.
