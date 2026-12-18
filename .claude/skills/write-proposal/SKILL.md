@@ -1,6 +1,6 @@
 ---
 name: write-proposal
-description: Phân tích thay đổi nhiều bước hoặc lựa chọn kiến trúc/nghiệp vụ của Shop xe đạp và lưu proposal cùng nguồn quyết định trước khi triển khai.
+description: Phân tích thay đổi nhiều bước hoặc lựa chọn kiến trúc/nghiệp vụ của Shop bán đồ cầu lông và lưu proposal cùng nguồn quyết định trước khi triển khai.
 ---
 
 # Viết proposal

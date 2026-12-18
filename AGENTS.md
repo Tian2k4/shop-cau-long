@@ -1,4 +1,4 @@
-# Quy tắc cho AI agent — Shop xe đạp, Nhóm 6767
+# Quy tắc cho AI agent — Shop bán đồ cầu lông, Nhóm 6767
 
 Đây là nguồn hướng dẫn chung cho Codex, Claude Code và các trợ lý lập trình làm việc trong repo. Yêu cầu trực tiếp của người dùng trong phiên làm việc được ưu tiên. Tài liệu viết tiếng Việt; tên file, hàm, biến và khóa trạng thái dùng tiếng Anh.
 
@@ -10,11 +10,13 @@
 
 ## Phạm vi và các quyết định hiện tại
 
-- Đồ án bán xe đạp và phụ kiện, nhóm trưởng Phạm Ngọc Tân; báo cáo ngày 11/01/2027.
+- Đề tài đúng: Shop bán đồ cầu lông, nhóm trưởng Phạm Ngọc Tân. Mốc thời gian giảng viên công bố: 08/01/2027; nộp source code và báo cáo PDF.
+- [Quyết định sửa đề tài](.agents/notes/proposed/2026-12-18-correct-badminton-topic-agent.md) thay thông tin đề tài và ngày cũ. Note cũ giữ làm lịch sử; không dùng chúng để khôi phục đề tài sai. Repo GitHub đã đổi thành `Tian2k4/shop-cau-long` theo chỉ thị người dùng; bản local hiện tại giữ đường dẫn workspace đang mở. Dùng URL mới khi clone/push.
 - Backend PHP + Laravel 13, mã nằm trong `app-web/`. Windows + VS Code; PHP tại `D:\xampp\php\php.exe`, Composer tại `.tools/composer.phar`.
 - ReactJS hoặc VueJS và MySQL hoặc PostgreSQL chưa chốt: hỏi nhóm trước khi tích hợp. Blade và SQLite chỉ dùng cho trang chào local.
 - Chức năng dự kiến: Admin/User và CRUD theo quyền, username/password + Google/Facebook, Mailtrap, Stripe, chatbot dựa trên dữ liệu cửa hàng. Phạm vi CRUD của User chưa chốt.
 - Hiện chỉ hoàn thiện bộ khung và workflow hỗ trợ phát triển. Chỉ triển khai chức năng nghiệp vụ khi người dùng giao việc tương ứng.
+- Thông báo giảng viên cấm lấy source code trên mạng cho đồ án; thành viên cần hiểu phần mình làm để trình bày và demo.
 
 ## Cách nhận và thực hiện công việc
 

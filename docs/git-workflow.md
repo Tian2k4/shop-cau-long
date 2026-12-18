@@ -1,6 +1,8 @@
 # Nhóm và quy trình Git
 
-Repo dự kiến: https://github.com/Tian2k4/shop-xe-dap. Nhánh tích hợp `main`. Nhóm trưởng: Phạm Ngọc Tân. Theo thông tin người dùng, các nhánh cá nhân đã được tạo trên GitHub:
+Repo chính thức: https://github.com/Tian2k4/shop-cau-long. Nhánh tích hợp `main`. Nhóm trưởng: Phạm Ngọc Tân. Theo thông tin người dùng, các nhánh cá nhân đã được tạo trên GitHub:
+
+Đề tài đã đính chính thành **Shop bán đồ cầu lông**. Theo yêu cầu tiếp theo của người dùng, repo GitHub được đổi tên thành `shop-cau-long`, mô tả cập nhật tương ứng và remote local trỏ tới URL mới. Bản local hiện có vẫn giữ đường dẫn workspace đang mở; các bản clone mới dùng thư mục `shop-cau-long`.
 
 | Nhánh | Thông tin đã biết |
 |---|---|

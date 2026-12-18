@@ -63,9 +63,9 @@ try {
         $response = Invoke-WebRequest -Uri $requestUri -UseBasicParsing -TimeoutSec 15 -MaximumRedirection 0
         $html = [System.Text.Encoding]::UTF8.GetString($response.RawContentStream.ToArray())
         # Unicode escapes keep this script readable by Windows PowerShell 5.1 without a UTF-8 BOM.
-        $expectedHeading = '<h1>Shop xe ' + [char]0x0111 + [char]0x1EA1 + 'p ' + [char]0x00B7 + ' Nh' + [char]0x00F3 + 'm 6767</h1>'
+        $expectedHeading = [regex]::Unescape('<h1>Shop b\u00E1n \u0111\u1ED3 c\u1EA7u l\u00F4ng \u00B7 Nh\u00F3m 6767</h1>')
         if ([int]$response.StatusCode -ne 200 -or -not $html.Contains($expectedHeading)) {
-            throw 'Welcome page failed: expected HTTP 200 and the Shop xe dap / Nhom 6767 heading.'
+            throw 'Welcome page failed: expected HTTP 200 and the Shop ban do cau long / Nhom 6767 heading.'
         }
         Write-Host 'PASS: HTTP 200 and expected welcome heading.'
     }

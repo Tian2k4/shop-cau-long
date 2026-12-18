@@ -1,9 +1,9 @@
 ---
 name: project-review
-description: Review thay đổi Shop xe đạp theo phạm vi nhiệm vụ, quyết định của nhóm, yêu cầu giảng viên, dữ liệu và bằng chứng kiểm chứng.
+description: Review thay đổi Shop bán đồ cầu lông theo phạm vi nhiệm vụ, quyết định của nhóm, yêu cầu giảng viên, dữ liệu và bằng chứng kiểm chứng.
 ---
 
-# Review riêng của Shop xe đạp
+# Review riêng của Shop bán đồ cầu lông
 
 Đọc [AGENTS.md](../../../AGENTS.md), [coding-rules](../../../docs/coding-rules.md), proposal/plan/status liên quan và thay đổi thực tế; xem cả file mới. Không có Git thì so file và phạm vi trực tiếp, ghi giới hạn, không tự init repo.
 

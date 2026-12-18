@@ -1,16 +1,18 @@
-# Shop xe đạp · Nhóm 6767
+# Shop bán đồ cầu lông · Nhóm 6767
 
 Bộ khung PHP/Laravel cho đồ án cuối kỳ. Mã nguồn Laravel nằm trong `app-web/`.
 
-Nhóm có 6 thành viên, nhóm trưởng là Phạm Ngọc Tân. Hạn nộp mã nguồn và báo cáo PDF trước buổi báo cáo ngày 11/01/2027.
+Nhóm có 6 thành viên, nhóm trưởng là Phạm Ngọc Tân. Theo thông báo giảng viên được người dùng cung cấp, đề tài đúng là **Shop bán đồ cầu lông**, mốc thời gian **08/01/2027**; nộp **source code và báo cáo PDF**.
+
+Repo GitHub chính thức: **https://github.com/Tian2k4/shop-cau-long**. Khi clone mới, thư mục mặc định là `shop-cau-long`. Bản làm việc local hiện có có thể giữ tên thư mục cũ mà không ảnh hưởng mã nguồn.
 
 ## Yêu cầu đồ án
 
 - Backend đã chọn PHP + Laravel. Frontend chờ chọn ReactJS hoặc VueJS; cơ sở dữ liệu chờ chọn MySQL hoặc PostgreSQL. Blade và SQLite hiện chỉ phục vụ bộ khung local.
-- Có vai trò Admin và User, CRUD theo quyền. Admin quản lý xe đạp, phụ kiện, thông tin và giá sản phẩm; phạm vi CRUD của User cần được nhóm xác định.
+- Có vai trò Admin và User, CRUD theo quyền. Admin quản lý đồ cầu lông, thông tin và giá sản phẩm; phạm vi CRUD của User cần được nhóm xác định.
 - Khách hàng xem và mua sản phẩm; đăng nhập bằng username/password, Google và Facebook, có đăng xuất.
-- Gửi email qua Mailtrap, thanh toán qua Stripe và chatbot tư vấn theo dữ liệu sản phẩm, khoảng giá, khuyến mãi.
-- Báo cáo gồm thông tin nhóm, thiết kế cơ sở dữ liệu, quan hệ giữa các bảng và mô tả chức năng. Được dùng AI hỗ trợ, không sao chép nguyên dự án; mỗi thành viên cần hiểu phần mình làm để demo.
+- Gửi email qua Mailtrap, thanh toán qua Stripe và chatbot trợ lý tư vấn theo dữ liệu sản phẩm cầu lông, khoảng giá, khuyến mãi.
+- Báo cáo gồm thông tin nhóm, thiết kế cơ sở dữ liệu, quan hệ giữa các bảng và mô tả chức năng. Theo thông báo: **cấm lấy source code trên mạng**. Được dùng AI hỗ trợ theo hướng dẫn trước đó; mỗi thành viên cần hiểu phần mình làm để demo.
 
 Phạm vi hiện tại chỉ là chạy trang chào Laravel. Chưa triển khai các chức năng trên; cần nhóm chốt frontend và cơ sở dữ liệu trước khi tích hợp.
 
@@ -52,11 +54,12 @@ Mở http://127.0.0.1:8000. Trang chào dùng Blade và hiển thị ngay sau kh
 
 ## Làm việc nhóm
 
-Mỗi thành viên nhận lời mời Collaborator, chuyển sang nhánh mang tên mình và mở Pull Request về `main` khi hoàn thành. [Danh sách nhánh GitHub](https://github.com/Tian2k4/shop-xe-dap/branches/all)
+Mỗi thành viên nhận lời mời Collaborator, chuyển sang nhánh mang tên mình và mở Pull Request về `main` khi hoàn thành. [Danh sách nhánh GitHub](https://github.com/Tian2k4/shop-cau-long/branches/all)
 
-Nếu đã clone repo, lưu hoặc commit công việc đang làm trước khi cập nhật. Trên nhánh cá nhân, lấy bộ khung mới từ `main`:
+Nếu đã clone repo dưới tên cũ, lưu hoặc commit công việc đang làm trước khi cập nhật. Đổi remote sang URL mới, rồi trên nhánh cá nhân lấy bộ khung từ `main`:
 
 ```powershell
+git remote set-url origin https://github.com/Tian2k4/shop-cau-long.git
 git fetch origin
 git merge origin/main
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\bootstrap.ps1
@@ -65,8 +68,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\bootstrap.ps1
 Nếu chưa có repo trên máy:
 
 ```powershell
-git clone https://github.com/Tian2k4/shop-xe-dap.git
-cd shop-xe-dap
+git clone https://github.com/Tian2k4/shop-cau-long.git
+cd shop-cau-long
 git switch <ten-nhanh-ca-nhan>
 git merge origin/main
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\bootstrap.ps1

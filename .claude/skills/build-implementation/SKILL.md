@@ -1,6 +1,6 @@
 ---
 name: build-implementation
-description: Triển khai hoặc tiếp tục nhiệm vụ Shop xe đạp đã được người dùng giao, giữ plan/status và kiểm chứng Laravel trong phạm vi được duyệt.
+description: Triển khai hoặc tiếp tục nhiệm vụ Shop bán đồ cầu lông đã được người dùng giao, giữ plan/status và kiểm chứng Laravel trong phạm vi được duyệt.
 ---
 
 # Triển khai

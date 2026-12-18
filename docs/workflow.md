@@ -1,6 +1,8 @@
 # Workflow người + AI agent
 
-Chuyển từ workflow Godine do người dùng cung cấp, điều chỉnh cho Shop xe đạp, Windows/PowerShell và GitHub. Đây là quy trình cho trợ lý lập trình trong editor/CLI, không phải chatbot trong website hay dịch vụ agent chạy nền. Một trợ lý có thể làm lần lượt các bước; không yêu cầu nhiều agent chạy song song.
+Chuyển từ workflow Godine do người dùng cung cấp, điều chỉnh cho Shop bán đồ cầu lông, Windows/PowerShell và GitHub. Đây là quy trình cho trợ lý lập trình trong editor/CLI, không phải chatbot trong website hay dịch vụ agent chạy nền. Một trợ lý có thể làm lần lượt các bước; không yêu cầu nhiều agent chạy song song.
+
+Đề tài và mốc thời gian hiện hành theo [note đính chính](../.agents/notes/proposed/2026-12-18-correct-badminton-topic-agent.md): Shop bán đồ cầu lông, 08/01/2027. Các note trước đó dùng tên cũ chỉ là lịch sử.
 
 ## Luồng công việc
 

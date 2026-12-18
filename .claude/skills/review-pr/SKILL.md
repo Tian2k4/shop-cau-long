@@ -1,6 +1,6 @@
 ---
 name: review-pr
-description: Chuẩn bị bàn giao và mô tả PR của Shop xe đạp; thực hiện commit, push hoặc mở PR chỉ khi người dùng yêu cầu hành động tương ứng.
+description: Chuẩn bị bàn giao và mô tả PR của Shop bán đồ cầu lông; thực hiện commit, push hoặc mở PR chỉ khi người dùng yêu cầu hành động tương ứng.
 ---
 
 # Bàn giao và chuẩn bị PR
