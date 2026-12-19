@@ -1,6 +1,6 @@
 # Shop bán đồ cầu lông · Nhóm 6767
 
-Bộ khung PHP/Laravel cho đồ án cuối kỳ. Mã nguồn Laravel nằm trong `app-web/`.
+Bộ khung đồ án cuối kỳ: Laravel trong `app-web/`, ReactJS trong `frontend/`.
 
 Nhóm có 6 thành viên, nhóm trưởng là Phạm Ngọc Tân. Theo thông báo giảng viên được người dùng cung cấp, đề tài đúng là **Shop bán đồ cầu lông**, mốc thời gian **08/01/2027**; nộp **source code và báo cáo PDF**.
 
@@ -8,13 +8,13 @@ Repo GitHub chính thức: **https://github.com/Tian2k4/shop-cau-long**. Khi clo
 
 ## Yêu cầu đồ án
 
-- Backend đã chọn PHP + Laravel. Frontend chờ chọn ReactJS hoặc VueJS; cơ sở dữ liệu chờ chọn MySQL hoặc PostgreSQL. Blade và SQLite hiện chỉ phục vụ bộ khung local.
+- Stack đã chốt: ReactJS, PHP + Laravel và PostgreSQL. Blade và SQLite vẫn dùng cho trang chào/kiểm thử cũ.
 - Có vai trò Admin và User, CRUD theo quyền. Admin quản lý đồ cầu lông, thông tin và giá sản phẩm; phạm vi CRUD của User cần được nhóm xác định.
 - Khách hàng xem và mua sản phẩm; đăng nhập bằng username/password, Google và Facebook, có đăng xuất.
 - Gửi email qua Mailtrap, thanh toán qua Stripe và chatbot trợ lý tư vấn theo dữ liệu sản phẩm cầu lông, khoảng giá, khuyến mãi.
 - Báo cáo gồm thông tin nhóm, thiết kế cơ sở dữ liệu, quan hệ giữa các bảng và mô tả chức năng. Theo thông báo: **cấm lấy source code trên mạng**. Được dùng AI hỗ trợ theo hướng dẫn trước đó; mỗi thành viên cần hiểu phần mình làm để demo.
 
-Phạm vi hiện tại chỉ là chạy trang chào Laravel. Chưa triển khai các chức năng trên; cần nhóm chốt frontend và cơ sở dữ liệu trước khi tích hợp.
+Mốc đầu gói 01: [chạy React, Laravel và PostgreSQL local](docs/foundation-local.md). Trang chào Blade vẫn giữ nguyên. Chưa triển khai các chức năng nghiệp vụ ở trên.
 
 | Thư mục | Nội dung |
 | --- | --- |
@@ -42,7 +42,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\bootstrap.ps1
 
 Khi dùng Composer đi kèm, script thử nạp extension ZIP cho tiến trình Composer nếu PHP chưa bật ZIP; không sửa `php.ini` của XAMPP.
 
-Nếu dùng Composer cài hệ thống, PHP cần bật extension ZIP hoặc máy có `unzip`/`7z` để giải nén dependency. Mỗi máy tự tạo `.env`, APP_KEY và SQLite local qua `bootstrap.ps1`; script giữ APP_KEY đã có. Dùng `composer install` theo lock file, không dùng `composer update` chỉ để khởi động dự án.
+Nếu dùng Composer cài hệ thống, PHP cần bật extension ZIP hoặc máy có `unzip`/`7z` để giải nén dependency. `bootstrap.ps1` tạo `.env` từ mẫu PostgreSQL khi chưa có và giữ nguyên APP_KEY đã có. Chỉ môi trường cũ đặt `DB_CONNECTION=sqlite` mới được tạo file SQLite local. Dùng `composer install` theo lock file, không dùng `composer update` chỉ để khởi động dự án.
 
 Nếu VS Code chưa tìm thấy PHP và máy dùng XAMPP tại `D:\xampp`, thay dòng cuối bằng:
 
@@ -76,6 +76,14 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\bootstrap.ps1
 ```
 
 Thay `<ten-nhanh-ca-nhan>` bằng đúng nhánh thành viên trong [quy trình Git](docs/git-workflow.md). `.env`, `vendor/`, `node_modules/`, `.tools/` và SQLite local không nằm trong repo; mỗi máy tự chuẩn bị môi trường.
+
+### Mốc 01.01 · Phiên bản và lệnh chạy
+
+- `app-web/`: Laravel 13 theo `composer.lock`, PHP 8.4.1+ (đã thử PHP 8.5.12).
+- `frontend/`: React 19.3.1, Vite 8.4.4 theo `pnpm-lock.yaml`; Node.js 24+, pnpm 11.25.0.
+- `compose.yaml`: PostgreSQL 16 local, cổng 5433. `compose.pgadmin.yaml`: pgAdmin tùy chọn, cổng 5050.
+
+Từ thư mục gốc, chạy `./bootstrap.ps1` để chuẩn bị PHP. Sau khi điền cấu hình DB local theo hướng dẫn, chạy `docker compose --env-file app-web/.env up -d --wait` nếu dùng Docker. Trong hai terminal riêng, chạy `php artisan serve` ở `app-web/` và `pnpm install --frozen-lockfile` rồi `pnpm dev` ở `frontend/`. Mở http://127.0.0.1:5173.
 
 ## Agent workflow
 

@@ -2,7 +2,7 @@
 
 ID: yyyy-mm-dd-slug-owner
 Proposal: .agents/notes/proposed/<id>.md
-Owner: <owner hoặc agent>
+Owner: <họ tên người làm task; chưa rõ thì ghi Chưa phân công>
 
 ## Mục tiêu
 <hành vi cần đạt>

@@ -22,6 +22,10 @@ flowchart TD
     H -. Khi người yêu cầu .-> J[Commit / push / PR]
 ```
 
+## Người thực hiện task
+
+Ghi họ tên người được giao task vào trường `Owner:` trong proposal, plan và status. Dùng tên trên bảng phân công, ví dụ `Owner: Phạm Ngọc Tân` cho 01.01. AI có thể soạn hoặc hỗ trợ triển khai, nhưng không thay tên thành viên bằng `agent`. Nếu chưa phân công, ghi `Owner: Chưa phân công`, không tự đoán từ nhánh Git. Giữ nguyên `Author`, `Reviewer` và ID của ghi chú cũ.
+
 ## Discovery và proposal
 
 Đọc `AGENTS.md`, README, mã liên quan; tìm trong `.agents/notes/proposed/`, `implemented/`, `bugs/`. Proposal bị bác vẫn giữ nguyên vị trí để lần sau hiểu lý do. Chỉ coi là xung đột khi yêu cầu mới nằm trong phạm vi của quyết định cũ; trùng tên công nghệ chưa đủ để kết luận.

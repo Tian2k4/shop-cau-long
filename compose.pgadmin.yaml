@@ -1,0 +1,24 @@
+services:
+  pgadmin:
+    image: dpage/pgadmin4:9.20
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@example.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:?Set a local pgAdmin password}
+      PGADMIN_DISABLE_POSTFIX: "1"
+      PGADMIN_LISTEN_PORT: "8080"
+    ports:
+      - "127.0.0.1:${PGADMIN_PORT:-5050}:8080"
+    volumes:
+      - shop_pgadmin:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/venv/bin/python3", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/misc/ping', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      start_period: 20s
+      retries: 24
+
+volumes:
+  shop_pgadmin:
