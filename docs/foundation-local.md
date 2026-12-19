@@ -6,7 +6,7 @@ Cần PHP 8.4.1+, Composer, Node.js 24+ và pnpm 11.25.0. Cài dependency PHP b�
 
 ## 1. PostgreSQL local
 
-Dùng PostgreSQL đã cài, hoặc tùy chọn Docker Desktop. Chỉnh **app-web/.env** của máy mình: giữ nguyên `APP_KEY` và đặt cấu hình DB như sau. Đặt mật khẩu riêng, không đưa vào Git:
+Dùng PostgreSQL đã cài, hoặc tùy chọn Docker Desktop. Nếu chưa có `.env`, `bootstrap.ps1` sẽ tạo từ `app-web/.env.example`. Nếu đã có, giữ nguyên `APP_KEY` và chỉ cập nhật các dòng DB khi muốn chuyển môi trường local sang PostgreSQL. Đặt mật khẩu riêng, không đưa vào Git:
 
 ```dotenv
 DB_CONNECTION=pgsql
@@ -24,6 +24,24 @@ docker compose --env-file app-web/.env up -d --wait
 ```
 
 Docker chỉ mở cổng trên loopback. Không chạy `down -v` nếu cần giữ dữ liệu. Endpoint kiểm kết nối không cần chạy migration hay seed.
+
+### pgAdmin (tùy chọn)
+
+Đặt `PGADMIN_DEFAULT_PASSWORD` riêng trong `app-web/.env`. `PGADMIN_DEFAULT_EMAIL` chỉ là tên đăng nhập local; không gửi email thật. Nếu mật khẩu có ký tự `$` hay `#`, dùng nháy đơn trong file `.env` để giữ nguyên giá trị.
+
+```powershell
+docker compose --env-file app-web/.env -f compose.yaml -f compose.pgadmin.yaml up -d --wait
+```
+
+Lần chạy đầu có thể cần chờ pgAdmin khởi tạo. Khi Compose báo healthy, mở http://127.0.0.1:5050 và đăng nhập bằng thông tin pgAdmin của bạn. Khi thêm server trong pgAdmin, dùng host `postgres`, cổng **5432** và tên DB/user/password từ `.env`. Laravel chạy trên Windows dùng `127.0.0.1:5433` mặc định; hai cổng khác nhau vì pgAdmin kết nối trực tiếp qua mạng Docker. Có thể đổi cổng pgAdmin bằng `PGADMIN_PORT`.
+
+Dừng dịch vụ mà không xóa dữ liệu:
+
+```powershell
+docker compose --env-file app-web/.env -f compose.yaml -f compose.pgadmin.yaml stop
+```
+
+Cấu hình mật khẩu khởi tạo chỉ áp dụng khi volume được tạo lần đầu. Không xóa volume để đổi mật khẩu trong một DB đang dùng.
 
 ## 2. Laravel
 

@@ -42,7 +42,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\bootstrap.ps1
 
 Khi dùng Composer đi kèm, script thử nạp extension ZIP cho tiến trình Composer nếu PHP chưa bật ZIP; không sửa `php.ini` của XAMPP.
 
-Nếu dùng Composer cài hệ thống, PHP cần bật extension ZIP hoặc máy có `unzip`/`7z` để giải nén dependency. Mỗi máy tự tạo `.env`, APP_KEY và SQLite local qua `bootstrap.ps1`; script giữ APP_KEY đã có. Dùng `composer install` theo lock file, không dùng `composer update` chỉ để khởi động dự án.
+Nếu dùng Composer cài hệ thống, PHP cần bật extension ZIP hoặc máy có `unzip`/`7z` để giải nén dependency. `bootstrap.ps1` tạo `.env` từ mẫu PostgreSQL khi chưa có và giữ nguyên APP_KEY đã có. Chỉ môi trường cũ đặt `DB_CONNECTION=sqlite` mới được tạo file SQLite local. Dùng `composer install` theo lock file, không dùng `composer update` chỉ để khởi động dự án.
 
 Nếu VS Code chưa tìm thấy PHP và máy dùng XAMPP tại `D:\xampp`, thay dòng cuối bằng:
 
@@ -81,7 +81,7 @@ Thay `<ten-nhanh-ca-nhan>` bằng đúng nhánh thành viên trong [quy trình G
 
 - `app-web/`: Laravel 13 theo `composer.lock`, PHP 8.4.1+ (đã thử PHP 8.5.12).
 - `frontend/`: React 19.3.1, Vite 8.4.4 theo `pnpm-lock.yaml`; Node.js 24+, pnpm 11.25.0.
-- `compose.yaml`: PostgreSQL 16 local, cổng 5433 mặc định.
+- `compose.yaml`: PostgreSQL 16 local, cổng 5433. `compose.pgadmin.yaml`: pgAdmin tùy chọn, cổng 5050.
 
 Từ thư mục gốc, chạy `./bootstrap.ps1` để chuẩn bị PHP. Sau khi điền cấu hình DB local theo hướng dẫn, chạy `docker compose --env-file app-web/.env up -d --wait` nếu dùng Docker. Trong hai terminal riêng, chạy `php artisan serve` ở `app-web/` và `pnpm install --frozen-lockfile` rồi `pnpm dev` ở `frontend/`. Mở http://127.0.0.1:5173.
 

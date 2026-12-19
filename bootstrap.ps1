@@ -45,7 +45,8 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Laravel could not generate the application key.' }
     }
 
-    if (-not (Test-Path -LiteralPath 'database/database.sqlite')) {
+    $usesSqlite = Select-String -LiteralPath '.env' -Pattern '^\s*DB_CONNECTION\s*=\s*["'']?sqlite["'']?\s*(?:#.*)?$' -Quiet
+    if ($usesSqlite -and -not (Test-Path -LiteralPath 'database/database.sqlite')) {
         New-Item -ItemType File -Path 'database/database.sqlite' | Out-Null
     }
 } finally {
