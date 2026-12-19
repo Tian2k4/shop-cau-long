@@ -1,6 +1,6 @@
 # Shop bán đồ cầu lông · Nhóm 6767
 
-Bộ khung PHP/Laravel cho đồ án cuối kỳ. Mã nguồn Laravel nằm trong `app-web/`.
+Bộ khung đồ án cuối kỳ: Laravel trong `app-web/`, ReactJS trong `frontend/`.
 
 Nhóm có 6 thành viên, nhóm trưởng là Phạm Ngọc Tân. Theo thông báo giảng viên được người dùng cung cấp, đề tài đúng là **Shop bán đồ cầu lông**, mốc thời gian **08/01/2027**; nộp **source code và báo cáo PDF**.
 
@@ -8,13 +8,13 @@ Repo GitHub chính thức: **https://github.com/Tian2k4/shop-cau-long**. Khi clo
 
 ## Yêu cầu đồ án
 
-- Backend đã chọn PHP + Laravel. Frontend chờ chọn ReactJS hoặc VueJS; cơ sở dữ liệu chờ chọn MySQL hoặc PostgreSQL. Blade và SQLite hiện chỉ phục vụ bộ khung local.
+- Stack đã chốt: ReactJS, PHP + Laravel và PostgreSQL. Blade và SQLite vẫn dùng cho trang chào/kiểm thử cũ.
 - Có vai trò Admin và User, CRUD theo quyền. Admin quản lý đồ cầu lông, thông tin và giá sản phẩm; phạm vi CRUD của User cần được nhóm xác định.
 - Khách hàng xem và mua sản phẩm; đăng nhập bằng username/password, Google và Facebook, có đăng xuất.
 - Gửi email qua Mailtrap, thanh toán qua Stripe và chatbot trợ lý tư vấn theo dữ liệu sản phẩm cầu lông, khoảng giá, khuyến mãi.
 - Báo cáo gồm thông tin nhóm, thiết kế cơ sở dữ liệu, quan hệ giữa các bảng và mô tả chức năng. Theo thông báo: **cấm lấy source code trên mạng**. Được dùng AI hỗ trợ theo hướng dẫn trước đó; mỗi thành viên cần hiểu phần mình làm để demo.
 
-Phạm vi hiện tại chỉ là chạy trang chào Laravel. Chưa triển khai các chức năng trên; cần nhóm chốt frontend và cơ sở dữ liệu trước khi tích hợp.
+Mốc đầu gói 01: [chạy React, Laravel và PostgreSQL local](docs/foundation-local.md). Trang chào Blade vẫn giữ nguyên. Chưa triển khai các chức năng nghiệp vụ ở trên.
 
 | Thư mục | Nội dung |
 | --- | --- |

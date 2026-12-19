@@ -1,0 +1,51 @@
+# Gói 01 · Chạy React, Laravel và PostgreSQL
+
+## Chuẩn bị
+
+Cần PHP 8.4.1+, Composer, Node.js 24+ và pnpm 11.25.0. Cài dependency PHP bằng `bootstrap.ps1` từ thư mục gốc; không dùng `composer setup` để kiểm thử. Cần PostgreSQL local và PHP chạy với `pdo_pgsql` (kiểm tra bằng `php --ri pdo_pgsql`). Với XAMPP Windows nếu DLL đã có, thêm `-d extension=pdo_pgsql` ở lệnh chạy PHP, không cần sửa php.ini cả máy.
+
+## 1. PostgreSQL local
+
+Dùng PostgreSQL đã cài, hoặc tùy chọn Docker Desktop. Chỉnh **app-web/.env** của máy mình: giữ nguyên `APP_KEY` và đặt cấu hình DB như sau. Đặt mật khẩu riêng, không đưa vào Git:
+
+```dotenv
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5433
+DB_DATABASE=shop_cau_long
+DB_USERNAME=shop
+DB_PASSWORD=
+```
+
+Nếu dùng PostgreSQL đã cài, điều chỉnh DB_PORT cho đúng. Nếu dùng Docker, chạy từ thư mục gốc:
+
+```powershell
+docker compose --env-file app-web/.env up -d --wait
+```
+
+Docker chỉ mở cổng trên loopback. Không chạy `down -v` nếu cần giữ dữ liệu. Endpoint kiểm kết nối không cần chạy migration hay seed.
+
+## 2. Laravel
+
+```powershell
+cd app-web
+php artisan serve --host=127.0.0.1 --port=8000
+# Hoặc nếu PHP XAMPP không có trên PATH / chưa bật pdo_pgsql:
+# & 'D:\xampp\php\php.exe' -d extension=pdo_pgsql -S 127.0.0.1:8000 -t public
+```
+
+## 3. React
+
+Mở terminal khác ở thư mục gốc:
+
+```powershell
+cd frontend
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Mở http://127.0.0.1:5173. UI gọi `GET /api/health` qua Vite proxy: API trả 200 khi DB kết nối được, 503 khi không kết nối được. Kiểm riêng API ở http://127.0.0.1:8000/api/health. `pnpm build` kiểm tra build; `pnpm preview` kiểm thử bản build local chứ không dùng làm server production.
+
+## Ranh giới với các gói khác
+
+Mốc này chỉ kiểm đường kết nối React → Laravel → PostgreSQL và giữ trang chào Blade. Chưa có API sản phẩm và chưa chọn mô hình chatbot. Khi gói 03 có API danh mục/sản phẩm, chatbot sẽ dùng dữ liệu từ API đó để tư vấn; không dùng dữ liệu nháp làm giá hoặc tồn kho thật.
