@@ -77,6 +77,14 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\bootstrap.ps1
 
 Thay `<ten-nhanh-ca-nhan>` bằng đúng nhánh thành viên trong [quy trình Git](docs/git-workflow.md). `.env`, `vendor/`, `node_modules/`, `.tools/` và SQLite local không nằm trong repo; mỗi máy tự chuẩn bị môi trường.
 
+### Mốc 01.01 · Phiên bản và lệnh chạy
+
+- `app-web/`: Laravel 13 theo `composer.lock`, PHP 8.4.1+ (đã thử PHP 8.5.12).
+- `frontend/`: React 19.3.1, Vite 8.4.4 theo `pnpm-lock.yaml`; Node.js 24+, pnpm 11.25.0.
+- `compose.yaml`: PostgreSQL 16 local, cổng 5433 mặc định.
+
+Từ thư mục gốc, chạy `./bootstrap.ps1` để chuẩn bị PHP. Sau khi điền cấu hình DB local theo hướng dẫn, chạy `docker compose --env-file app-web/.env up -d --wait` nếu dùng Docker. Trong hai terminal riêng, chạy `php artisan serve` ở `app-web/` và `pnpm install --frozen-lockfile` rồi `pnpm dev` ở `frontend/`. Mở http://127.0.0.1:5173.
+
 ## Agent workflow
 
 Workflow hỗ trợ lập trình được điều chỉnh từ Godine: đọc yêu cầu và quyết định cũ → proposal/nguồn duyệt → plan/status → triển khai → kiểm chứng và review → lưu bài học. Codex đọc [AGENTS.md](AGENTS.md); Claude Code có [CLAUDE.md](CLAUDE.md) và bốn skill trong `.claude/skills/`. Agent khác đọc hướng dẫn chung và skill tương ứng trực tiếp.
