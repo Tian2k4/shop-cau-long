@@ -2,7 +2,7 @@
 
 ID: 2026-12-20-foundation-shop-agent
 Proposal: .agents/notes/proposed/2026-12-20-foundation-shop-agent.md
-Owner: agent
+Owner: Phạm Ngọc Tân
 
 ## Mục tiêu
 React hiển thị kết nối Laravel và PostgreSQL thật.

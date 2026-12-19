@@ -3,6 +3,7 @@
 ## Metadata
 ID: 2026-12-20-foundation-shop-agent
 Author: agent
+Owner: Phạm Ngọc Tân
 Created: 2026-12-20
 Status: approved
 Area: gói 01

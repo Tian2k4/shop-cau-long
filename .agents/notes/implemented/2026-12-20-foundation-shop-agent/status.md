@@ -2,8 +2,8 @@
 
 ID: 2026-12-20-foundation-shop-agent
 Status: completed
-Git: local_only
-Owner: agent
+Git: pushed
+Owner: Phạm Ngọc Tân
 Last Updated: 2026-12-20
 
 ## Completed
@@ -11,6 +11,8 @@ Last Updated: 2026-12-20
 - GET /api/health kiểm kết nối bằng truy vấn chỉ đọc và báo lỗi không lộ chi tiết.
 - Compose PostgreSQL 16 chỉ bind loopback; có hướng dẫn dùng PostgreSQL hoặc Docker local.
 - Giữ nguyên APP_KEY, .env, trang chào Blade và dữ liệu hiện có.
+
+- Mốc 01.01 đã đánh Hoàn thành trên bảng sau khi xác minh commit `c3f4443` trên nhánh `PhamNgocTan`. Chưa đánh hoàn thành 01.02 hoặc 01.03.
 
 ## In Progress
 - Không có trong mốc kết nối đầu tiên. Chưa làm chatbot hay chức năng của gói sản phẩm.

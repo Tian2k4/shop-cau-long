@@ -3,7 +3,7 @@
 ID: yyyy-mm-dd-slug-owner
 Status: planned
 Git: not_requested
-Owner: <owner hoặc agent>
+Owner: <họ tên người làm task; chưa rõ thì ghi Chưa phân công>
 Last Updated: yyyy-mm-dd
 
 ## Completed

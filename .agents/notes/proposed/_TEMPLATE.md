@@ -2,7 +2,8 @@
 
 ## Metadata
 ID: yyyy-mm-dd-slug-owner
-Author: <owner hoặc agent>
+Author: <người hoặc AI soạn proposal>
+Owner: <họ tên người làm task; chưa rõ thì ghi Chưa phân công>
 Created: yyyy-mm-dd
 Status: proposed
 Area: <thư mục/module>
