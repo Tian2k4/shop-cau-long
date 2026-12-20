@@ -62,7 +62,7 @@ Thay đổi vượt phạm vi thực sự (nghiệp vụ mới, stack mới, d�
 - Chỉ tài liệu: kiểm link, tính nhất quán và `scripts/notes-index.ps1 -Check` khi có note. Không bắt buộc chạy PHPUnit cho mỗi sửa chữ.
 - PHP/Laravel hoặc script kiểm tra: `scripts/check.ps1`; có thể thêm `-Filter <test>` để chạy test liên quan.
 - Trang chào: khởi động `artisan serve`, chạy `scripts/check.ps1 -CheckHttp`; kiểm HTTP 200 và heading đúng.
-- Chưa có bộ kiểm frontend chính thức; không tự cài React/Vue để bổ sung check.
+- Frontend đã chốt ReactJS trong `frontend/`; chạy `pnpm build` tại đó khi thay đổi frontend. Build không thay thế kiểm thử hành vi; kiểm luồng giao diện liên quan theo tiêu chí nghiệm thu của task. Cơ sở dữ liệu chính thức là PostgreSQL; test Laravel hiện dùng SQLite in-memory, nên phần phụ thuộc PostgreSQL cần kiểm chứng riêng.
 - Không tạo test chỉ lặp lại implementation. Kiểm script mới bằng tình huống thành công và lỗi có ý nghĩa; test dùng SQLite in-memory như `phpunit.xml` hiện tại.
 
 `project-review` soát scope, quyết định cũ, yêu cầu giảng viên, bảo mật và tài liệu. Reviewer người vẫn quyết định nghiệp vụ; tự review của agent không thay thế việc đó.
