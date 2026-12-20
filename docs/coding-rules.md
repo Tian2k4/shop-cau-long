@@ -18,5 +18,5 @@
 - Laravel validation và cơ chế hash password sẵn có; không lưu password thô. Yêu cầu đăng nhập là username/password, không tự thay bằng email-only.
 - Email dùng Mailtrap; test không gửi thư thật. OAuth dùng Google và Facebook khi đã có môi trường test và callback phù hợp.
 - Stripe: xử lý trạng thái thanh toán phía server, xác thực webhook và chống xử lý lặp; không đánh dấu đã trả tiền chỉ dựa vào redirect trình duyệt.
-- Chatbot lấy dữ liệu giá, giảm giá và tồn kho từ cửa hàng; không bịa sản phẩm/giá. Chờ chọn nhà cung cấp/model trước khi tích hợp dịch vụ có phí.
-- Tiền lưu với độ chính xác phù hợp, tránh float cho tính tổng. Các quyết định schema và MySQL/PostgreSQL cần nhóm chốt.
+- Chatbot dùng Gemini Flash để hiểu câu hỏi và hỗ trợ diễn đạt câu trả lời. Laravel tra giá, giảm giá và tồn kho từ PostgreSQL; không bịa sản phẩm/giá. Chốt phiên bản model và cấu hình môi trường khi triển khai task chatbot; không đưa khóa API vào repo.
+- Tiền lưu với độ chính xác phù hợp, tránh float cho tính tổng. Cơ sở dữ liệu đã chốt PostgreSQL; các quyết định schema cần thống nhất theo bảng công việc và hợp đồng API trước khi triển khai phần phụ thuộc.

@@ -64,6 +64,12 @@ pnpm dev
 
 Mở http://127.0.0.1:5173. UI gọi `GET /api/health` qua Vite proxy: API trả 200 khi DB kết nối được, 503 khi không kết nối được. Kiểm riêng API ở http://127.0.0.1:8000/api/health. `pnpm build` kiểm tra build; `pnpm preview` kiểm thử bản build local chứ không dùng làm server production.
 
+### Kiểm thử độc lập cho task 01.03
+
+Một thành viên khác mở nhánh `PhamNgocTan` trên máy của mình và làm theo ba bước **PostgreSQL → Laravel → React** ở trên, không dùng mật khẩu của Tân. Khi mở http://127.0.0.1:5173, trang cần hiện **Laravel đã kết nối cơ sở dữ liệu.** Bấm **Kiểm tra lại** và xác nhận thông báo hiện lại. Gửi lại kết quả và hệ điều hành; nếu lỗi, ghi bước và thông báo lỗi, không gửi file `.env`.
+
+React mặc định gọi `/api/health` qua Vite proxy nên không cần bật chia sẻ khác nguồn cho luồng này. Để kiểm trực tiếp từ cổng frontend, Laravel chỉ cho các origin loopback mặc định của Vite dùng `GET/HEAD` tại `/api/health` trong môi trường local/test, không cấp quyền gửi cookie. Các API nghiệp vụ không nằm trong cấu hình này.
+
 ## Ranh giới với các gói khác
 
-Mốc này chỉ kiểm đường kết nối React → Laravel → PostgreSQL và giữ trang chào Blade. Chưa có API sản phẩm và chưa chọn mô hình chatbot. Khi gói 03 có API danh mục/sản phẩm, chatbot sẽ dùng dữ liệu từ API đó để tư vấn; không dùng dữ liệu nháp làm giá hoặc tồn kho thật.
+Mốc này chỉ kiểm đường kết nối React → Laravel → PostgreSQL và giữ trang chào Blade. Chưa có API sản phẩm. Nhóm đã chọn Gemini Flash cho chatbot; khi gói 03 có API danh mục/sản phẩm, chatbot sẽ dùng dữ liệu từ API đó để tư vấn. Phiên bản model cụ thể sẽ được xác định khi tích hợp; không dùng dữ liệu nháp làm giá hoặc tồn kho thật.
