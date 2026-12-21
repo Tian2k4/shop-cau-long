@@ -62,11 +62,11 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Mở http://127.0.0.1:5173. UI gọi `GET /api/health` qua Vite proxy: API trả 200 khi DB kết nối được, 503 khi không kết nối được. Kiểm riêng API ở http://127.0.0.1:8000/api/health. `pnpm build` kiểm tra build; `pnpm preview` kiểm thử bản build local chứ không dùng làm server production.
+Mở http://127.0.0.1:5173 để xem giao diện cửa hàng minh họa. Mở http://127.0.0.1:5173/status để kiểm tra kết nối: UI gọi `GET /api/health` qua Vite proxy, API trả 200 khi DB kết nối được, 503 khi không kết nối được. Kiểm riêng API ở http://127.0.0.1:8000/api/health. `pnpm build` kiểm tra build; `pnpm preview` kiểm thử bản build local chứ không dùng làm server production.
 
 ### Kiểm thử độc lập cho task 01.03
 
-Một thành viên khác mở nhánh `PhamNgocTan` trên máy của mình và làm theo ba bước **PostgreSQL → Laravel → React** ở trên, không dùng mật khẩu của Tân. Khi mở http://127.0.0.1:5173, trang cần hiện **Laravel đã kết nối cơ sở dữ liệu.** Bấm **Kiểm tra lại** và xác nhận thông báo hiện lại. Gửi lại kết quả và hệ điều hành; nếu lỗi, ghi bước và thông báo lỗi, không gửi file `.env`.
+Một thành viên khác mở nhánh `PhamNgocTan` trên máy của mình và làm theo ba bước **PostgreSQL → Laravel → React** ở trên, không dùng mật khẩu của Tân. Khi mở http://127.0.0.1:5173/status, trang cần hiện **Laravel đã kết nối cơ sở dữ liệu.** Bấm **Kiểm tra lại** và xác nhận thông báo hiện lại. Gửi lại kết quả và hệ điều hành; nếu lỗi, ghi bước và thông báo lỗi, không gửi file `.env`.
 
 React mặc định gọi `/api/health` qua Vite proxy nên không cần bật chia sẻ khác nguồn cho luồng này. Để kiểm trực tiếp từ cổng frontend, Laravel chỉ cho các origin loopback mặc định của Vite dùng `GET/HEAD` tại `/api/health` trong môi trường local/test, không cấp quyền gửi cookie. Các API nghiệp vụ không nằm trong cấu hình này.
 
