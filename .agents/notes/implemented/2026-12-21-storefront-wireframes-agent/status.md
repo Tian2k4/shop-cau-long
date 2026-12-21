@@ -2,7 +2,7 @@
 
 ID: 2026-12-21-storefront-wireframes-agent
 Status: completed
-Git: local_only
+Git: pushed
 Owner: Chưa phân công
 Last Updated: 2026-12-21
 

@@ -2,7 +2,7 @@
 
 ID: 2026-12-21-storefront-web-preview-agent
 Status: completed
-Git: local_only
+Git: pushed
 Owner: Chưa phân công
 Last Updated: 2026-12-21
 
