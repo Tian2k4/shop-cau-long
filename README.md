@@ -14,7 +14,7 @@ Repo GitHub chính thức: **https://github.com/Tian2k4/shop-cau-long**. Khi clo
 - Gửi email qua Mailtrap, thanh toán qua Stripe và chatbot dùng Gemini Flash để tư vấn theo dữ liệu sản phẩm cầu lông, khoảng giá, khuyến mãi. Phiên bản model cụ thể sẽ chọn khi tích hợp.
 - Báo cáo gồm thông tin nhóm, thiết kế cơ sở dữ liệu, quan hệ giữa các bảng và mô tả chức năng. Theo thông báo: **cấm lấy source code trên mạng**. Được dùng AI hỗ trợ theo hướng dẫn trước đó; mỗi thành viên cần hiểu phần mình làm để demo.
 
-Mốc đầu gói 01: [chạy React, Laravel và PostgreSQL local](docs/foundation-local.md). Trang chào Blade vẫn giữ nguyên. Chưa triển khai các chức năng nghiệp vụ ở trên.
+Mốc đầu gói 01: [chạy React, Laravel và PostgreSQL local](docs/foundation-local.md). React hiện có [bản xem trước giao diện cửa hàng theo task 04.01](docs/04-01-storefront-wireframes.md) với dữ liệu minh họa; trang kiểm tra kết nối ở `/status`. Trang chào Blade vẫn giữ nguyên. Chưa triển khai các chức năng nghiệp vụ ở trên.
 
 | Thư mục | Nội dung |
 | --- | --- |
@@ -83,7 +83,7 @@ Thay `<ten-nhanh-ca-nhan>` bằng đúng nhánh thành viên trong [quy trình G
 - `frontend/`: React 19.3.1, Vite 8.4.4 theo `pnpm-lock.yaml`; Node.js 24+, pnpm 11.25.0.
 - `compose.yaml`: PostgreSQL 16 local, cổng 5433. `compose.pgadmin.yaml`: pgAdmin tùy chọn, cổng 5050.
 
-Từ thư mục gốc, chạy `./bootstrap.ps1` để chuẩn bị PHP. Sau khi điền cấu hình DB local theo hướng dẫn, chạy `docker compose --env-file app-web/.env up -d --wait` nếu dùng Docker. Trong hai terminal riêng, chạy `php artisan serve` ở `app-web/` và `pnpm install --frozen-lockfile` rồi `pnpm dev` ở `frontend/`. Mở http://127.0.0.1:5173.
+Từ thư mục gốc, chạy `./bootstrap.ps1` để chuẩn bị PHP. Sau khi điền cấu hình DB local theo hướng dẫn, chạy `docker compose --env-file app-web/.env up -d --wait` nếu dùng Docker. Trong hai terminal riêng, chạy `php artisan serve` ở `app-web/` và `pnpm install --frozen-lockfile` rồi `pnpm dev` ở `frontend/`. Mở http://127.0.0.1:5173 để xem giao diện cửa hàng minh họa; mở http://127.0.0.1:5173/status để kiểm tra kết nối Laravel và PostgreSQL.
 
 ## Agent workflow
 

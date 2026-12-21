@@ -22,7 +22,7 @@
 
 ### Bảng công việc của nhóm
 
-- Nguồn công việc được người dùng chỉ định ngày 20/12/2026: [Đăng ký công việc Shop cầu lông – Nhóm 6767](https://drive.google.com/file/d/13pU_JfhK9rrpBzBGxPURFdY7lr8DabWd/view). File `Dang_ky_cong_viec_Shop_cau_long_Nhom_6767.xlsm` gồm phân công, lộ trình, quy chuẩn giao diện, CSDL/API và kiểm thử E2E.
+- Nguồn công việc được người dùng chỉ định ngày 20/12/2026: [Đăng ký công việc Shop cầu lông – Nhóm 6767](https://drive.google.com/file/d/13pU_JfhK9rrpBzBGxPURFdY7lr8DabWd/view). Người dùng xác nhận ngày 21/12/2026 rằng [tab Lộ trình & Kiến trúc](https://docs.google.com/spreadsheets/d/13pU_JfhK9rrpBzBGxPURFdY7lr8DabWd/edit?gid=1085884212#gid=1085884212) là lộ trình thực hiện dự án. File `Dang_ky_cong_viec_Shop_cau_long_Nhom_6767.xlsm` còn có phân công, quy chuẩn giao diện, CSDL/API và kiểm thử E2E.
 - Trước khi triển khai task, đối chiếu phiên bản hiện tại của bảng: mã task, người phụ trách, phụ thuộc, đầu ra và tiêu chí nghiệm thu. Ghi mã task liên quan trong proposal/plan/status và phần bàn giao. Nếu không đọc được link, báo rõ và dùng bản nội dung đã xác nhận; không tự đoán thay đổi mới hoặc trạng thái hoàn thành.
 - Phân công trong bản đọc ngày 20/12/2026: 01 Bộ khung và chatbot — Phạm Ngọc Tân; 02 Đăng nhập và phân quyền — Nguyễn Thị Hằng; 03 Quản trị sản phẩm — Nguyễn Thanh Tâm; 04 Giao diện cửa hàng — Trần Đặng Như Quỳnh; 05 Giỏ hàng và đơn hàng — Võ Thị Mỹ Thuận; 06 Thanh toán và email — Nguyễn Hữu Thanh Tùng.
 - Bám quy chuẩn giao diện và điểm nối giữa các gói trong bảng. Chỉ triển khai task được giao; bảng kế hoạch không tự chứng minh code đã hoàn thành hay test đã đạt. Không chạy macro của file để đọc nội dung.
