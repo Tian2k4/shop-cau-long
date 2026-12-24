@@ -1,0 +1,329 @@
+import { formatMoney, getItemsTotal } from './mockData.js';
+
+function DemoNotice() {
+  return (
+    <p className="task05-demo-notice" role="note">
+      Bản xem trước Task 05 · Dữ liệu mock trong trình duyệt, chưa kết nối API hoặc lưu Database.
+    </p>
+  );
+}
+
+function PageHeading({ eyebrow, title, description, children }) {
+  return (
+    <div className="task05-heading">
+      <div>
+        <span className="task05-eyebrow">{eyebrow}</span>
+        <h1>{title}</h1>
+        {description && <p>{description}</p>}
+      </div>
+      {children && <div className="task05-heading-actions">{children}</div>}
+    </div>
+  );
+}
+
+function EmptyState({ title, description, actionLabel, onAction }) {
+  return (
+    <section className="task05-empty" aria-live="polite">
+      <span className="task05-empty-icon" aria-hidden="true">◇</span>
+      <h2>{title}</h2>
+      <p>{description}</p>
+      <button className="task05-button task05-button-primary" onClick={onAction}>
+        {actionLabel}
+      </button>
+    </section>
+  );
+}
+
+function ProductPlaceholder({ item }) {
+  return (
+    <div className="task05-product-placeholder" role="img" aria-label={`Ảnh minh họa ${item.name}`}>
+      <span>{item.category || 'Sản phẩm demo'}</span>
+    </div>
+  );
+}
+
+function QuantityStepper({ item, onChange }) {
+  return (
+    <div className="task05-quantity" aria-label={`Số lượng ${item.name}`}>
+      <button
+        type="button"
+        aria-label={`Giảm số lượng ${item.name}`}
+        disabled={item.quantity <= 1}
+        onClick={() => onChange(item.quantity - 1)}
+      >
+        −
+      </button>
+      <output>{item.quantity}</output>
+      <button
+        type="button"
+        aria-label={`Tăng số lượng ${item.name}`}
+        disabled={item.quantity >= item.availableQuantity}
+        onClick={() => onChange(item.quantity + 1)}
+      >
+        +
+      </button>
+    </div>
+  );
+}
+
+function ItemRows({ items, editable = false, onChangeQuantity, onRemove }) {
+  return (
+    <div className="task05-item-list">
+      {items.map(item => (
+        <article className="task05-item" key={item.id || item.productId}>
+          <ProductPlaceholder item={item} />
+          <div className="task05-item-main">
+            <div className="task05-item-heading">
+              <div>
+                <span className="task05-item-category">{item.category || 'Sản phẩm demo'}</span>
+                <h3>{item.name}</h3>
+              </div>
+              {editable && (
+                <button
+                  type="button"
+                  className="task05-remove"
+                  aria-label={`Xóa ${item.name} khỏi giỏ hàng`}
+                  onClick={() => onRemove(item.id)}
+                >
+                  Xóa
+                </button>
+              )}
+            </div>
+            <p className="task05-item-price">{formatMoney(item.unitPrice)} <span>/ sản phẩm</span></p>
+            <div className="task05-item-footer">
+              {editable
+                ? <QuantityStepper item={item} onChange={quantity => onChangeQuantity(item.id, quantity)} />
+                : <span className="task05-readonly-quantity">Số lượng: {item.quantity}</span>}
+              <strong>{formatMoney(item.unitPrice * item.quantity)}</strong>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+function TotalSummary({ items, actionLabel, onAction, actionDisabled = false, note }) {
+  const total = getItemsTotal(items);
+
+  return (
+    <aside className="task05-summary">
+      <h2>Tóm tắt đơn hàng</h2>
+      <div className="task05-summary-row">
+        <span>Tạm tính</span>
+        <strong>{formatMoney(total)}</strong>
+      </div>
+      <div className="task05-summary-row task05-summary-total">
+        <span>Tổng cộng (demo)</span>
+        <strong>{formatMoney(total)}</strong>
+      </div>
+      <p className="task05-summary-note">{note || 'Phí giao hàng chưa được tính trong bản xem trước.'}</p>
+      {actionLabel && (
+        <button
+          type="button"
+          className="task05-button task05-button-primary task05-summary-action"
+          disabled={actionDisabled}
+          onClick={onAction}
+        >
+          {actionLabel}
+        </button>
+      )}
+    </aside>
+  );
+}
+
+function OrderStatusBadge({ status }) {
+  const label = status === 'pending_payment' ? 'Chờ thanh toán' : 'Trạng thái demo';
+
+  return <span className="task05-status-badge">{label}</span>;
+}
+
+function OrderItems({ items }) {
+  return <ItemRows items={items} />;
+}
+
+export function CartPage({ items, onChangeQuantity, onRemove, onNavigate }) {
+  return (
+    <main className="container task05-page">
+      <DemoNotice />
+      <PageHeading
+        eyebrow="TASK 05"
+        title="Giỏ hàng"
+        description="Kiểm tra sản phẩm và số lượng trước khi tiếp tục."
+      >
+        <button className="task05-button task05-button-quiet" onClick={() => onNavigate('/orders')}>
+          Lịch sử đơn hàng
+        </button>
+      </PageHeading>
+
+      {items.length === 0 ? (
+        <EmptyState
+          title="Giỏ hàng đang trống"
+          description="Các sản phẩm bạn thêm sẽ xuất hiện tại đây."
+          actionLabel="Tiếp tục xem cửa hàng"
+          onAction={() => onNavigate('/')}
+        />
+      ) : (
+        <div className="task05-layout">
+          <section aria-label="Sản phẩm trong giỏ hàng">
+            <ItemRows
+              items={items}
+              editable
+              onChangeQuantity={onChangeQuantity}
+              onRemove={onRemove}
+            />
+          </section>
+          <TotalSummary
+            items={items}
+            actionLabel="Tiếp tục xác nhận"
+            actionDisabled={items.length === 0}
+            onAction={() => onNavigate('/checkout')}
+          />
+        </div>
+      )}
+    </main>
+  );
+}
+
+export function CheckoutPage({ items, onNavigate, onConfirm }) {
+  return (
+    <main className="container task05-page">
+      <DemoNotice />
+      <PageHeading
+        eyebrow="TASK 05"
+        title="Xác nhận đặt hàng"
+        description="Rà soát giỏ hàng trước khi tạo đơn xem trước."
+      />
+      {items.length === 0 ? (
+        <EmptyState
+          title="Chưa có sản phẩm để xác nhận"
+          description="Giỏ hàng trống hoặc dữ liệu demo đã được dùng để tạo đơn."
+          actionLabel="Quay lại giỏ hàng"
+          onAction={() => onNavigate('/cart')}
+        />
+      ) : (
+        <>
+          <div className="task05-checkout-note">
+            Bản xem trước không yêu cầu thông tin giao hàng và không thực hiện thanh toán.
+          </div>
+          <div className="task05-layout">
+            <section className="task05-card" aria-label="Sản phẩm cần xác nhận">
+              <h2 className="task05-section-title">Sản phẩm</h2>
+              <OrderItems items={items} />
+              <button className="task05-button task05-button-quiet" onClick={() => onNavigate('/cart')}>
+                Quay lại giỏ hàng
+              </button>
+            </section>
+            <TotalSummary
+              items={items}
+              actionLabel="Tạo đơn demo"
+              onAction={onConfirm}
+              note="Đơn demo chỉ tồn tại trong phiên trình duyệt; chưa gửi đến Backend."
+            />
+          </div>
+        </>
+      )}
+    </main>
+  );
+}
+
+export function OrderHistoryPage({ orders, onOpenOrder, onNavigate }) {
+  return (
+    <main className="container task05-page">
+      <DemoNotice />
+      <PageHeading
+        eyebrow="TASK 05"
+        title="Lịch sử đơn hàng"
+        description="Các đơn dưới đây là dữ liệu minh họa, chưa gắn với tài khoản."
+      >
+        <button className="task05-button task05-button-quiet" onClick={() => onNavigate('/cart')}>
+          Mở giỏ hàng
+        </button>
+      </PageHeading>
+      {orders.length === 0 ? (
+        <EmptyState
+          title="Chưa có đơn hàng"
+          description="Đơn hàng sẽ hiển thị tại đây sau khi được tạo."
+          actionLabel="Quay lại cửa hàng"
+          onAction={() => onNavigate('/')}
+        />
+      ) : (
+        <div className="task05-order-list">
+          {orders.map(order => (
+            <article className="task05-order-card" key={order.id}>
+              <div className="task05-order-card-top">
+                <div>
+                  <span className="task05-item-category">MÃ ĐƠN (DEMO)</span>
+                  <h2>{order.id}</h2>
+                  <time dateTime={order.createdAt}>
+                    {new Date(order.createdAt).toLocaleString('vi-VN')}
+                  </time>
+                </div>
+                <OrderStatusBadge status={order.status} />
+              </div>
+              <div className="task05-order-card-bottom">
+                <span>{order.items.length} sản phẩm</span>
+                <strong>{formatMoney(order.total ?? getItemsTotal(order.items))}</strong>
+                <button
+                  className="task05-button task05-button-outline"
+                  onClick={() => onOpenOrder(order.id)}
+                >
+                  Xem chi tiết
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </main>
+  );
+}
+
+export function OrderDetailPage({ order, onNavigate }) {
+  if (!order) {
+    return (
+      <main className="container task05-page">
+        <DemoNotice />
+        <EmptyState
+          title="Không tìm thấy đơn demo"
+          description="Mã đơn này không có trong dữ liệu xem trước hiện tại."
+          actionLabel="Về lịch sử đơn hàng"
+          onAction={() => onNavigate('/orders')}
+        />
+      </main>
+    );
+  }
+
+  const total = order.total ?? getItemsTotal(order.items);
+
+  return (
+    <main className="container task05-page">
+      <DemoNotice />
+      <PageHeading
+        eyebrow="CHI TIẾT ĐƠN DEMO"
+        title={order.id}
+        description={`Ngày tạo: ${new Date(order.createdAt).toLocaleString('vi-VN')}`}
+      >
+        <button className="task05-button task05-button-quiet" onClick={() => onNavigate('/orders')}>
+          Lịch sử đơn hàng
+        </button>
+      </PageHeading>
+      <section className="task05-order-status-panel">
+        <div>
+          <span className="task05-item-category">TRẠNG THÁI ĐƠN</span>
+          <h2>Chờ thanh toán</h2>
+          <p>Trạng thái minh họa; chưa kết nối quy trình thanh toán.</p>
+        </div>
+        <OrderStatusBadge status={order.status} />
+      </section>
+      <section className="task05-card task05-detail-card">
+        <h2 className="task05-section-title">Sản phẩm trong đơn</h2>
+        <OrderItems items={order.items} />
+        <div className="task05-detail-total">
+          <span>Tổng cộng (demo)</span>
+          <strong>{formatMoney(total)}</strong>
+        </div>
+      </section>
+    </main>
+  );
+}
