@@ -1,0 +1,46 @@
+# Implementation Plan: Quản trị danh mục và sản phẩm
+
+ID: 2026-12-27-product-admin-nguyenthanhtam
+Proposal: .agents/notes/proposed/2026-12-27-product-admin-nguyenthanhtam.md
+Owner: Nguyễn Thanh Tâm
+
+## Mục tiêu
+Hoàn thành gói 03: migration dữ liệu, seeder, API đọc/sửa danh mục và sản phẩm, giao diện Admin React, validation và kiểm thử quyền.
+
+## In Scope
+- Migration `categories`, `products` và phần mở rộng role người dùng cần cho quyền Admin.
+- Model, controller và route `/api/v1/categories`, `/api/v1/products`, `/api/v1/admin/categories`, `/api/v1/admin/products`.
+- Dữ liệu minh họa 20-30 sản phẩm cầu lông.
+- Giao diện React quản trị danh mục/sản phẩm, tìm/lọc, thông báo lỗi và xác nhận xóa.
+- Feature test public API, validation, CRUD và kiểm tra quyền Admin.
+- Tài liệu API request/response mẫu phục vụ bàn giao Task 03.08.
+
+## Out of Scope
+- Đăng ký/đăng nhập Google/Facebook của gói 02.
+- Giỏ hàng, đơn hàng, thanh toán và email.
+- Chatbot AI.
+
+## Các bước
+1. Tạo schema, model và seeder cho danh mục/sản phẩm.
+2. Bổ sung Sanctum và middleware role để bảo vệ API Admin.
+3. Cài public API đọc danh sách/chi tiết/tìm/lọc.
+4. Cài CRUD Admin, validation ảnh, giá, tồn kho và khuyến mãi.
+5. Nối giao diện Admin React và cập nhật cửa hàng dùng API thật.
+6. Viết test và chạy lint/build/check phù hợp.
+7. Ghi ví dụ API, request/response và ma trận kiểm chứng cho 03.08.
+
+## Validation
+- Migration + seeder trên SQLite test.
+- `php artisan test --filter=Product`.
+- Pint `--test` trên file PHP đã sửa.
+- `pnpm build` trong `frontend/`.
+- `scripts/check.ps1`.
+- Kiểm tra ví dụ trong `docs/product-api.md` khớp route và response thực tế.
+
+## Dữ liệu / API / cấu hình
+- PostgreSQL là DB chính; SQLite in-memory dùng cho test.
+- `specs` là JSON và lưu kiểu JSONB trên PostgreSQL.
+- Không commit `.env`, khóa, token hoặc thông tin thanh toán.
+
+## Rollback
+Hoàn tác migration mới, controller/model/route/frontend của task này bằng Git diff; không xóa dữ liệu local chưa được xác nhận.
