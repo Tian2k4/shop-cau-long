@@ -11,6 +11,7 @@ Hoàn thành gói 03: migration dữ liệu, seeder, API đọc/sửa danh mục
 - Migration `categories`, `products` và phần mở rộng role người dùng cần cho quyền Admin.
 - Model, controller và route `/api/v1/categories`, `/api/v1/products`, `/api/v1/admin/categories`, `/api/v1/admin/products`.
 - Dữ liệu minh họa 20-30 sản phẩm cầu lông.
+- Seeder chạy lặp an toàn và dữ liệu khuyến mãi nhất quán với validation/API.
 - Giao diện React quản trị danh mục/sản phẩm, tìm/lọc, thông báo lỗi và xác nhận xóa.
 - Feature test public API, validation, CRUD và kiểm tra quyền Admin.
 - Tài liệu API request/response mẫu phục vụ bàn giao Task 03.08.
@@ -36,6 +37,7 @@ Hoàn thành gói 03: migration dữ liệu, seeder, API đọc/sửa danh mục
 - `pnpm build` trong `frontend/`.
 - `scripts/check.ps1`.
 - Kiểm tra ví dụ trong `docs/product-api.md` khớp route và response thực tế.
+- Test seeder chạy hai lần, số bản ghi giữ nguyên và không có giá khuyến mãi cao hơn giá gốc.
 
 ## Dữ liệu / API / cấu hình
 - PostgreSQL là DB chính; SQLite in-memory dùng cho test.

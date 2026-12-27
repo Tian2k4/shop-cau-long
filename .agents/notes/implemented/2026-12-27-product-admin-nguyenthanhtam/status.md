@@ -2,7 +2,7 @@
 
 ID: 2026-12-27-product-admin-nguyenthanhtam
 Status: blocked
-Git: pushed
+Git: committed
 Owner: Nguyễn Thanh Tâm
 Last Updated: 2026-12-27
 
@@ -16,6 +16,7 @@ Last Updated: 2026-12-27
 - Viết test public/filter/detail, CRUD, validation và phân quyền; sửa lọc `min_price` theo giá bán thực tế.
 - Sửa PATCH validation để đổi riêng giá khuyến mãi so sánh với giá niêm yết hiện tại.
 - Sửa lọc slug danh mục bị HTTP 500 trên PostgreSQL; ghi nhận tại `BUG-TAM-004`.
+- Làm seeder chạy lặp an toàn, sửa 8 giá khuyến mãi mẫu và nạp lại dữ liệu PostgreSQL local.
 
 ## In Progress
 - Không còn phần độc lập với gói 02 đang triển khai.
@@ -28,14 +29,16 @@ Last Updated: 2026-12-27
 | Kiểm tra | Kết quả | Bằng chứng |
 |---|---|---|
 | Đọc scope/link | PASS | Workbook Task 03 đã được tải và phân tích. |
-| API tests | PASS | `php artisan test --filter=ProductApiTest`: 10 tests, 41 assertions. |
-| PHP format | PASS | Pint `--test` trên `ProductController.php`, `ProductRequest.php`, `ProductApiTest.php`. |
+| API tests | PASS | `php artisan test --filter=ProductApiTest`: 11 tests, 45 assertions. |
+| PHP format | PASS | Pint `--test` trên `ProductController.php`, `ProductRequest.php`, `DatabaseSeeder.php`, `ProductApiTest.php`. |
 | React build | PASS | `pnpm build` tạo dist thành công. |
 | Cửa hàng dùng dữ liệu API | PASS | Browser local hiển thị 24 sản phẩm sau khi cập nhật dependency `products` của `useMemo`. |
-| Repo check | PASS | `scripts/check.ps1`: 17 PHPUnit tests, 60 assertions. |
-| Notes | PASS | `notes-index.ps1 -Check`: 8 proposal, 4 bugs. |
+| Repo check | PASS | `scripts/check.ps1`: 18 PHPUnit tests, 64 assertions. |
+| Notes | PASS | `notes-index.ps1 -Check`: 8 proposal, 5 bugs. |
 | PostgreSQL migration | PASS | `php artisan migrate --force`: products, role và personal access tokens đều chạy xong. |
 | PostgreSQL category filter | PASS | `GET /api/v1/products?category=vot-cau-long&per_page=1`: HTTP 200, 8 matching products. |
+| PostgreSQL seed data | PASS | `php artisan db:seed --force`: 5 danh mục, 24 sản phẩm, 0 giá khuyến mãi cao hơn giá niêm yết; 1 Test User. |
+| Product API price | PASS | `GET /api/v1/products/aero-88`: giá niêm yết 2.290.000, giá bán 1.890.000 VND. |
 | API examples | PASS | Đã đối chiếu endpoint, query parameters và response envelope trong `docs/product-api.md` với routes/controllers. |
 
 ## Deviations From Plan

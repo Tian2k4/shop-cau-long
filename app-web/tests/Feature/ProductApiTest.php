@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -277,5 +278,22 @@ class ProductApiTest extends TestCase
             ->assertJsonPath('message', 'Không thể xóa danh mục đang có sản phẩm.');
 
         $this->assertDatabaseHas('categories', ['id' => $category->id]);
+    }
+
+    public function test_database_seeder_is_repeatable_and_has_valid_discount_prices(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseCount('categories', 5);
+        $this->assertDatabaseCount('products', 24);
+        $this->assertSame(
+            0,
+            Product::query()
+                ->whereNotNull('discount_price')
+                ->whereColumn('discount_price', '>', 'price')
+                ->count(),
+        );
     }
 }
