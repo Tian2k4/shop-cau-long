@@ -43,8 +43,24 @@ try {
     }
     if ($LASTEXITCODE -ne 0) { throw 'Composer validation failed.' }
 
-    $testArgs = @('artisan', 'test')
-    if ($Filter) { $testArgs += @('--filter', $Filter) }
+    $sqliteArgs = @()
+    $sqliteModules = @(& $phpPath -m)
+    if ($sqliteModules -notcontains 'pdo_sqlite') { $sqliteArgs += @('-d', 'extension=pdo_sqlite') }
+    if ($sqliteModules -notcontains 'sqlite3') { $sqliteArgs += @('-d', 'extension=sqlite3') }
+
+    if ($sqliteArgs.Count -gt 0) {
+        $probeModules = @(& $phpPath @sqliteArgs -m)
+        if ($LASTEXITCODE -eq 0 -and ($probeModules -contains 'pdo_sqlite') -and ($probeModules -contains 'sqlite3')) {
+            $testArgs = $sqliteArgs + @('vendor/phpunit/phpunit/phpunit')
+            if ($Filter) { $testArgs += @('--filter', $Filter) }
+        } else {
+            $testArgs = @('artisan', 'test')
+            if ($Filter) { $testArgs += @('--filter', $Filter) }
+        }
+    } else {
+        $testArgs = @('artisan', 'test')
+        if ($Filter) { $testArgs += @('--filter', $Filter) }
+    }
     $testOutput = @(& $phpPath @testArgs)
     $testExitCode = $LASTEXITCODE
     $testOutput | Write-Output

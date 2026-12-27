@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { AuthPage, AuthStatus, OAuthCallbackPage } from './AuthPage.jsx';
 import './styles.css';
+import './auth.css';
+import './auth-status.css';
 
 const products = [
   { id: 'aero-88', name: 'Vợt cầu lông Aero 88', category: 'Vợt cầu lông', price: 1890000, old: 2290000, stock: 12, color: '#116457', art: 'racket', tag: 'BÁN CHẠY', specs: ['Trọng lượng 4U', 'Cân bằng', 'Độ cứng trung bình'] },
@@ -41,7 +44,7 @@ function ProductArt({ product, large = false }) {
 }
 
 function Header({ home, search, setSearch, notice }) {
-  return <><div className="top-strip"><div className="container strip-inner"><span>SHOP CẦU LÔNG · NHÓM 6767</span><span>Giao diện sản phẩm minh họa</span></div></div><header className="site-header"><div className="container header-inner"><button className="brand" onClick={home} aria-label="Về trang cửa hàng"><span className="brand-mark">S<span>✦</span></span><span className="brand-text">SMASH<small>ĐỒ CẦU LÔNG</small></span></button><nav className="header-nav" aria-label="Điều hướng chính"><button onClick={home}>Cửa hàng</button><button onClick={() => notice('Danh mục sẽ được kết nối ở task tiếp theo.')}>Danh mục</button><button onClick={() => notice('Trang giới thiệu đang được chuẩn bị.')}>Về chúng tôi</button></nav><label className="header-search"><Icon name="search" size={19} /><input aria-label="Tìm sản phẩm" placeholder="Tìm vợt, giày, phụ kiện..." value={search} onChange={e => setSearch(e.target.value)} /></label><div className="header-actions"><button aria-label="Tài khoản" onClick={() => notice('Đăng nhập sẽ được kết nối ở gói 02.')}><Icon name="user" /></button><button aria-label="Giỏ hàng" onClick={() => notice('Giỏ hàng sẽ được kết nối ở gói 05.')}><Icon name="bag" /></button></div></div></header></>;
+  return <><div className="top-strip"><div className="container strip-inner"><span>SHOP CẦU LÔNG · NHÓM 6767</span><span>Giao diện sản phẩm minh họa</span></div></div><header className="site-header"><div className="container header-inner"><button className="brand" onClick={home} aria-label="Về trang cửa hàng"><span className="brand-mark">S<span>✦</span></span><span className="brand-text">SMASH<small>ĐỒ CẦU LÔNG</small></span></button><nav className="header-nav" aria-label="Điều hướng chính"><button onClick={home}>Cửa hàng</button><button onClick={() => notice('Danh mục sẽ được kết nối ở task tiếp theo.')}>Danh mục</button><button onClick={() => notice('Trang giới thiệu đang được chuẩn bị.')}>Về chúng tôi</button></nav><label className="header-search"><Icon name="search" size={19} /><input aria-label="Tìm sản phẩm" placeholder="Tìm vợt, giày, phụ kiện..." value={search} onChange={e => setSearch(e.target.value)} /></label><div className="header-actions"><button aria-label="Tài khoản" onClick={() => window.location.assign('/login')}><Icon name="user" /></button><button aria-label="Giỏ hàng" onClick={() => notice('Giỏ hàng sẽ được kết nối ở gói 05.')}><Icon name="bag" /></button></div></div></header></>;
 }
 
 function ProductCard({ product, open, notice }) {
@@ -80,11 +83,14 @@ function App() {
   useEffect(() => { const pop = () => setSelected(new URLSearchParams(location.search).get('product')); window.addEventListener('popstate', pop); return () => window.removeEventListener('popstate', pop); }, []);
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(''), 3800); return () => clearTimeout(timer); }, [toast]);
   if (location.pathname === '/status') return <StatusPage />;
+  if (location.pathname === '/login') return <AuthPage />;
+  if (location.pathname === '/register') return <AuthPage mode="register" />;
+  if (location.pathname === '/oauth/callback') return <OAuthCallbackPage />;
   const product = products.find(item => item.id === selected);
   const home = () => { history.pushState({}, '', '/'); setSelected(null); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const open = item => { history.pushState({}, '', `/?product=${encodeURIComponent(item.id)}`); setSelected(item.id); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const updateSearch = value => { setSearch(value); if (selected) home(); };
-  return <><Header home={home} search={search} setSearch={updateSearch} notice={setToast} />{product ? <ProductDetail product={product} home={home} notice={setToast} /> : <Storefront open={open} notice={setToast} search={search} setSearch={setSearch} />}<footer className="site-footer"><div className="container footer-inner"><div><strong>SMASH</strong><span>Đồ cầu lông cho cuộc chơi của bạn.</span></div><p>Giao diện demo · Nhóm 6767</p><a href="/status">Kiểm tra hệ thống</a></div></footer>{toast && <div className="toast" role="status"><span>{toast}</span><button onClick={() => setToast('')} aria-label="Đóng thông báo"><Icon name="close" size={18} /></button></div>}</>;
+  return <><Header home={home} search={search} setSearch={updateSearch} notice={setToast} /><AuthStatus />{product ? <ProductDetail product={product} home={home} notice={setToast} /> : <Storefront open={open} notice={setToast} search={search} setSearch={setSearch} />}<footer className="site-footer"><div className="container footer-inner"><div><strong>SMASH</strong><span>Đồ cầu lông cho cuộc chơi của bạn.</span></div><p>Giao diện demo · Nhóm 6767</p><a href="/status">Kiểm tra hệ thống</a><a href="/login">Tài khoản</a></div></footer>{toast && <div className="toast" role="status"><span>{toast}</span><button onClick={() => setToast('')} aria-label="Đóng thông báo"><Icon name="close" size={18} /></button></div>}</>;
 }
 
 createRoot(document.getElementById('root')).render(<App />);
