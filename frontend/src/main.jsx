@@ -1,18 +1,59 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { mockCategories, mockProducts } from './data/mockProducts.js';
 import './styles.css';
 
-const products = [
-  { id: 'aero-88', name: 'Vợt cầu lông Aero 88', category: 'Vợt cầu lông', price: 1890000, old: 2290000, stock: 12, color: '#116457', art: 'racket', tag: 'BÁN CHẠY', specs: ['Trọng lượng 4U', 'Cân bằng', 'Độ cứng trung bình'] },
-  { id: 'court-pro', name: 'Giày Court Pro', category: 'Giày cầu lông', price: 1450000, stock: 8, color: '#bc7046', art: 'shoe', tag: 'HÀNG MỚI', specs: ['Đế cao su', 'Thoáng khí', 'Bám sân tốt'] },
-  { id: 'drive-70', name: 'Vợt Drive 70', category: 'Vợt cầu lông', price: 2650000, stock: 5, color: '#356c9a', art: 'racket', specs: ['Trọng lượng 3U', 'Hơi nặng đầu', 'Khung cân bằng'] },
-  { id: 'feather-12', name: 'Ống cầu Feather 12', category: 'Ống cầu lông', price: 329000, old: 390000, stock: 24, color: '#b99b58', art: 'shuttle', tag: 'GIẢM GIÁ', specs: ['12 quả', 'Lông vũ', 'Dùng tập luyện'] },
-  { id: 'blade-lite', name: 'Vợt Blade Lite', category: 'Vợt cầu lông', price: 1390000, stock: 0, color: '#866d9a', art: 'racket', specs: ['Trọng lượng 5U', 'Nhẹ đầu', 'Dễ làm quen'] },
-  { id: 'sportline', name: 'Túi vợt Sportline', category: 'Phụ kiện', price: 690000, old: 790000, stock: 14, color: '#466b73', art: 'bag', tag: 'GIẢM GIÁ', specs: ['Hai ngăn chính', 'Dây đeo điều chỉnh', 'Vải tổng hợp'] },
-  { id: 'flex-court', name: 'Giày Flex Court', category: 'Giày cầu lông', price: 1190000, stock: 7, color: '#aa8954', art: 'shoe', specs: ['Đế cao su', 'Sử dụng trong nhà', 'Êm chân'] },
-  { id: 'control-66', name: 'Cước Control 66', category: 'Phụ kiện', price: 180000, stock: 32, color: '#628a96', art: 'string', specs: ['Đường kính 0,66 mm', 'Sợi tổng hợp', 'Dùng đan vợt'] },
-];
-const categories = ['Tất cả', 'Vợt cầu lông', 'Giày cầu lông', 'Ống cầu lông', 'Phụ kiện'];
+const categories = ['Tất cả', ...mockCategories.map(category => category.name)];
+const artworkByCategory = {
+  'vot-cau-long': 'racket',
+  'giay-cau-long': 'shoe',
+  'ong-cau-long': 'shuttle',
+  'cuoc-dan-vot': 'string',
+  'phu-kien': 'bag',
+};
+const colorByCategory = {
+  'vot-cau-long': '#116457',
+  'giay-cau-long': '#bc7046',
+  'ong-cau-long': '#b99b58',
+  'cuoc-dan-vot': '#628a96',
+  'phu-kien': '#466b73',
+};
+const specLabels = {
+  weight: 'Trọng lượng',
+  balance: 'Điểm cân bằng',
+  stiffness: 'Độ cứng',
+  max_string_tension: 'Mức căng tối đa',
+  upper: 'Thân giày',
+  sole: 'Đế giày',
+  fit: 'Phom giày',
+  quantity: 'Số lượng',
+  material: 'Chất liệu',
+  level: 'Cấp độ',
+  diameter: 'Đường kính',
+  gauge: 'Đặc tính',
+  capacity: 'Sức chứa',
+  size: 'Kích thước',
+  length: 'Chiều dài',
+};
+function toStorefrontProduct(product) {
+  const category = product.category || mockCategories.find(item => item.id === product.category_id);
+  const categorySlug = category?.slug || '';
+  const hasDiscount = Number.isFinite(product.discount_price)
+    && product.discount_price > 0
+    && product.discount_price < product.price;
+
+  return {
+    ...product,
+    id: product.slug || String(product.id),
+    category: category?.name || 'Sản phẩm',
+    price: hasDiscount ? product.discount_price : product.price,
+    old: hasDiscount ? product.price : null,
+    color: colorByCategory[categorySlug] || '#116457',
+    art: artworkByCategory[categorySlug] || 'bag',
+    tag: hasDiscount ? 'GIẢM GIÁ' : product.stock > 0 ? 'HÀNG MỚI' : null,
+    specs: Object.entries(product.specs || {}).map(([key, value]) => `${specLabels[key] || key}: ${value}`),
+  };
+}
 const money = value => `${new Intl.NumberFormat('vi-VN').format(value)} ₫`;
 
 function Icon({ name, size = 20 }) {
@@ -48,14 +89,14 @@ function ProductCard({ product, open, notice }) {
   return <article className="product-card"><button className="product-image-button" onClick={() => open(product)} aria-label={`Xem chi tiết ${product.name}`}><ProductArt product={product} />{product.tag && <span className="product-badge">{product.tag}</span>}</button><div className="product-body"><span className="product-category">{product.category}</span><button className="product-title" onClick={() => open(product)}>{product.name}</button><div className="card-prices"><strong>{money(product.price)}</strong>{product.old && <del>{money(product.old)}</del>}</div><p className={`stock ${product.stock ? '' : 'out-of-stock'}`}>{product.stock ? `Còn ${product.stock} sản phẩm` : 'Hết hàng'}</p><button className="card-add" disabled={!product.stock} onClick={() => notice('Sản phẩm minh họa. Giỏ hàng sẽ được kết nối ở gói 05.')}><Icon name="bag" size={18} />{product.stock ? 'Thêm vào giỏ' : 'Hết hàng'}</button></div></article>;
 }
 
-function Storefront({ open, notice, search, setSearch }) {
+function Storefront({ open, notice, search, setSearch, products }) {
   const [category, setCategory] = useState('Tất cả');
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [inStock, setInStock] = useState(false);
   const [sort, setSort] = useState('featured');
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const visible = useMemo(() => { const q = search.trim().toLocaleLowerCase('vi-VN'); const found = products.filter(p => (!q || `${p.name} ${p.category}`.toLocaleLowerCase('vi-VN').includes(q)) && (category === 'Tất cả' || p.category === category) && (!minPrice || p.price >= Number(minPrice) * 1000) && (!maxPrice || p.price <= Number(maxPrice) * 1000) && (!inStock || p.stock > 0)); if (sort === 'low') found.sort((a, b) => a.price - b.price); if (sort === 'high') found.sort((a, b) => b.price - a.price); return found; }, [search, category, minPrice, maxPrice, inStock, sort]);
+  const visible = useMemo(() => { const q = search.trim().toLocaleLowerCase('vi-VN'); const found = products.filter(p => (!q || `${p.name} ${p.category}`.toLocaleLowerCase('vi-VN').includes(q)) && (category === 'Tất cả' || p.category === category) && (!minPrice || p.price >= Number(minPrice) * 1000) && (!maxPrice || p.price <= Number(maxPrice) * 1000) && (!inStock || p.stock > 0)); if (sort === 'low') found.sort((a, b) => a.price - b.price); if (sort === 'high') found.sort((a, b) => b.price - a.price); return found; }, [products, search, category, minPrice, maxPrice, inStock, sort]);
   const reset = () => { setCategory('Tất cả'); setMinPrice(''); setMaxPrice(''); setInStock(false); setSearch(''); setSort('featured'); };
   return <><div className="hero"><div className="container hero-inner"><div className="hero-copy"><span className="eyebrow">DÀNH CHO NGƯỜI YÊU CẦU LÔNG</span><h1>Chọn đúng dụng cụ.<br /><em>Chơi theo cách của bạn.</em></h1><p>Khám phá giao diện cửa hàng với các sản phẩm minh họa. Danh mục thật sẽ được kết nối từ hệ thống quản lý sản phẩm.</p><a href="#products" className="hero-cta">Khám phá sản phẩm <Icon name="arrow" size={18} /></a></div><div className="hero-visual" aria-hidden="true"><ProductArt product={products[0]} large /><span className="hero-stamp">SMASH<br />YOUR<br />GAME</span></div></div></div><main id="products" className="container store-main"><div className="section-intro"><div><span className="eyebrow">BỘ SƯU TẬP</span><h2>Khám phá sản phẩm</h2><p>Vợt, giày và phụ kiện cho từng trận đấu của bạn.</p></div><span className="demo-pill">DỮ LIỆU MINH HỌA</span></div><div className="store-layout"><aside className={`filters ${filtersOpen ? 'filters-open' : ''}`} aria-label="Bộ lọc sản phẩm"><button className="mobile-filter-toggle" onClick={() => setFiltersOpen(!filtersOpen)} aria-expanded={filtersOpen}><Icon name="filter" /> Bộ lọc <span>{filtersOpen ? '−' : '+'}</span></button><div className="filter-content"><div className="filter-heading"><h3>Bộ lọc</h3><button onClick={reset}>Xóa lọc</button></div><fieldset><legend>Danh mục</legend><div className="category-options">{categories.map(item => <label key={item} className="radio-row"><input type="radio" name="category" checked={category === item} onChange={() => setCategory(item)} /><span>{item}</span></label>)}</div></fieldset><fieldset><legend>Khoảng giá (nghìn đồng)</legend><div className="price-fields"><label>Từ<input type="number" min="0" inputMode="numeric" placeholder="0" value={minPrice} onChange={e => setMinPrice(e.target.value)} /></label><span>—</span><label>Đến<input type="number" min="0" inputMode="numeric" placeholder="3.000" value={maxPrice} onChange={e => setMaxPrice(e.target.value)} /></label></div></fieldset><fieldset><legend>Tình trạng</legend><label className="check-row"><input type="checkbox" checked={inStock} onChange={e => setInStock(e.target.checked)} /> Chỉ xem sản phẩm còn hàng</label></fieldset><button className="filter-apply" onClick={() => setFiltersOpen(false)}>Xem {visible.length} sản phẩm</button></div></aside><section className="results" aria-label="Danh sách sản phẩm"><div className="results-toolbar"><span><strong>{visible.length}</strong> sản phẩm</span><label>Sắp xếp<select value={sort} onChange={e => setSort(e.target.value)}><option value="featured">Nổi bật</option><option value="low">Giá thấp đến cao</option><option value="high">Giá cao đến thấp</option></select></label></div>{visible.length ? <div className="product-grid">{visible.map(product => <ProductCard key={product.id} product={product} open={open} notice={notice} />)}</div> : <div className="empty-state"><Icon name="search" size={34} /><h3>Chưa tìm thấy sản phẩm phù hợp</h3><p>Thử đổi từ khóa hoặc xóa bộ lọc để xem thêm sản phẩm.</p><button onClick={reset}>Xóa bộ lọc</button></div>}</section></div></main></>;
 }
@@ -73,18 +114,195 @@ function StatusPage() {
   return <main className="container status-page"><a href="/">← Cửa hàng</a><h1>Kết nối hệ thống</h1><p role="status">{status === 'checking' ? 'Đang kiểm tra kết nối…' : status === 'ready' ? 'Laravel đã kết nối cơ sở dữ liệu.' : status === 'unavailable' ? 'Đã vào Laravel, nhưng cơ sở dữ liệu chưa phản hồi.' : status === 'timedOut' ? 'Hệ thống phản hồi quá chậm. Thử lại sau.' : 'Chưa kết nối được API Laravel.'}</p><button className="hero-cta" disabled={status === 'checking'} onClick={() => { setStatus('checking'); setAttempt(value => value + 1); }}>Kiểm tra lại</button></main>;
 }
 
+function AdminPage() {
+  const emptyForm = { id: null, category_id: '', name: '', slug: '', price: '', discount_price: '', stock: '', thumbnail_url: '', weight: '', balance: '', stiffness: '', max_string_tension: '', is_active: true };
+  const [token, setToken] = useState('');
+  const [categories, setCategories] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [form, setForm] = useState(emptyForm);
+  const [categoryForm, setCategoryForm] = useState({ id: null, name: '', slug: '', supports_stringing: false });
+  const [message, setMessage] = useState('');
+  const [errors, setErrors] = useState({});
+
+  const headers = () => ({ 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${token}` });
+
+  const load = async () => {
+    setMessage('');
+    setErrors({});
+    try {
+      const [categoryResponse, productResponse] = await Promise.all([
+        fetch('/api/v1/categories', { headers: { Accept: 'application/json' } }),
+        token ? fetch('/api/v1/admin/products', { headers: headers() }) : Promise.resolve(null),
+      ]);
+      if (!categoryResponse.ok) throw new Error('Không tải được danh mục.');
+      setCategories((await categoryResponse.json()).data);
+      if (productResponse) {
+        if (!productResponse.ok) {
+          const data = await productResponse.json();
+          throw new Error(data.message || 'Bạn không có quyền truy cập khu vực quản trị.');
+        }
+        setProducts((await productResponse.json()).data);
+      }
+    } catch (error) {
+      setMessage(error.message);
+    }
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const submit = async event => {
+    event.preventDefault();
+    setMessage('');
+    setErrors({});
+    const payload = {
+      category_id: Number(form.category_id),
+      name: form.name,
+      slug: form.slug,
+      price: Number(form.price),
+      discount_price: form.discount_price === '' ? null : Number(form.discount_price),
+      stock: Number(form.stock),
+      thumbnail_url: form.thumbnail_url || null,
+      specs: { weight: form.weight, balance: form.balance, stiffness: form.stiffness, max_string_tension: form.max_string_tension },
+      is_active: form.is_active,
+    };
+    const method = form.id ? 'PATCH' : 'POST';
+    const url = form.id ? `/api/v1/admin/products/${form.id}` : '/api/v1/admin/products';
+    try {
+      const response = await fetch(url, { method, headers: headers(), body: JSON.stringify(payload) });
+      const data = await response.json();
+      if (!response.ok) {
+        setErrors(data.errors || {});
+        throw new Error(data.message || 'Lưu sản phẩm thất bại.');
+      }
+      setMessage(data.message);
+      setForm(emptyForm);
+      await load();
+    } catch (error) {
+      setMessage(error.message);
+    }
+  };
+
+  const edit = product => setForm({
+    id: product.id,
+    category_id: String(product.category_id),
+    name: product.name,
+    slug: product.slug,
+    price: String(product.price),
+    discount_price: product.discount_price == null ? '' : String(product.discount_price),
+    stock: String(product.stock),
+    thumbnail_url: product.thumbnail_url || '',
+    weight: product.specs?.weight || '',
+    balance: product.specs?.balance || '',
+    stiffness: product.specs?.stiffness || '',
+    max_string_tension: product.specs?.max_string_tension || '',
+    is_active: product.is_active,
+  });
+
+  const remove = async product => {
+    if (!window.confirm(`Xóa sản phẩm "${product.name}"?`)) return;
+    try {
+      const response = await fetch(`/api/v1/admin/products/${product.id}`, { method: 'DELETE', headers: headers() });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Xóa sản phẩm thất bại.');
+      setMessage(data.message);
+      await load();
+    } catch (error) {
+      setMessage(error.message);
+    }
+  };
+
+  const fieldError = name => errors[name]?.[0];
+
+  const submitCategory = async event => {
+    event.preventDefault();
+    setMessage('');
+    setErrors({});
+    const method = categoryForm.id ? 'PATCH' : 'POST';
+    const url = categoryForm.id ? `/api/v1/admin/categories/${categoryForm.id}` : '/api/v1/admin/categories';
+    try {
+      const response = await fetch(url, { method, headers: headers(), body: JSON.stringify(categoryForm) });
+      const data = await response.json();
+      if (!response.ok) {
+        setErrors(data.errors || {});
+        throw new Error(data.message || 'Lưu danh mục thất bại.');
+      }
+      setMessage(data.message);
+      setCategoryForm({ id: null, name: '', slug: '', supports_stringing: false });
+      await load();
+    } catch (error) {
+      setMessage(error.message);
+    }
+  };
+
+  const removeCategory = async category => {
+    if (!window.confirm(`Xóa danh mục "${category.name}"?`)) return;
+    try {
+      const response = await fetch(`/api/v1/admin/categories/${category.id}`, { method: 'DELETE', headers: headers() });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Xóa danh mục thất bại.');
+      setMessage(data.message);
+      await load();
+    } catch (error) {
+      setMessage(error.message);
+    }
+  };
+
+  return <main className="container admin-main">
+    <div className="admin-heading"><div><span className="eyebrow">GÓI 03 · QUẢN TRỊ SẢN PHẨM</span><h1>Quản lý danh mục và sản phẩm</h1></div><a className="back-link" href="/">← Về cửa hàng</a></div>
+    <section className="admin-token"><label>Bearer token Admin<input type="password" value={token} onChange={event => setToken(event.target.value)} placeholder="Dán token từ gói 02" /></label><button onClick={load}>Kết nối API</button></section>
+    {message && <div className={`admin-message ${Object.keys(errors).length ? 'admin-message-error' : ''}`} role="alert">{message}</div>}
+    <div className="admin-layout">
+      <div className="admin-left">
+      <form className="admin-form" onSubmit={submit}>
+        <h2>{form.id ? 'Cập nhật sản phẩm' : 'Thêm sản phẩm'}</h2>
+        <label>Danh mục<select value={form.category_id} onChange={event => setForm({ ...form, category_id: event.target.value })}><option value="">Chọn danh mục</option>{categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select>{fieldError('category_id') && <span className="field-error">{fieldError('category_id')}</span>}</label>
+        <div className="admin-form-grid"><label>Tên sản phẩm<input value={form.name} onChange={event => setForm({ ...form, name: event.target.value })} />{fieldError('name') && <span className="field-error">{fieldError('name')}</span>}</label><label>Slug<input value={form.slug} onChange={event => setForm({ ...form, slug: event.target.value })} />{fieldError('slug') && <span className="field-error">{fieldError('slug')}</span>}</label></div>
+        <div className="admin-form-grid"><label>Giá (VND)<input type="number" min="0" value={form.price} onChange={event => setForm({ ...form, price: event.target.value })} />{fieldError('price') && <span className="field-error">{fieldError('price')}</span>}</label><label>Giá khuyến mãi<input type="number" min="0" value={form.discount_price} onChange={event => setForm({ ...form, discount_price: event.target.value })} />{fieldError('discount_price') && <span className="field-error">{fieldError('discount_price')}</span>}</label></div>
+        <div className="admin-form-grid"><label>Tồn kho<input type="number" min="0" value={form.stock} onChange={event => setForm({ ...form, stock: event.target.value })} />{fieldError('stock') && <span className="field-error">{fieldError('stock')}</span>}</label><label>Ảnh URL<input type="url" value={form.thumbnail_url} onChange={event => setForm({ ...form, thumbnail_url: event.target.value })} />{fieldError('thumbnail_url') && <span className="field-error">{fieldError('thumbnail_url')}</span>}</label></div>
+        <div className="admin-form-grid"><label>Trọng lượng<input value={form.weight} onChange={event => setForm({ ...form, weight: event.target.value })} placeholder="3U / 4U / 5U" /></label><label>Điểm cân bằng<input value={form.balance} onChange={event => setForm({ ...form, balance: event.target.value })} /></label></div>
+        <div className="admin-form-grid"><label>Độ cứng<input value={form.stiffness} onChange={event => setForm({ ...form, stiffness: event.target.value })} /></label><label>Mức căng tối đa<input value={form.max_string_tension} onChange={event => setForm({ ...form, max_string_tension: event.target.value })} /></label></div>
+        <label className="admin-check"><input type="checkbox" checked={form.is_active} onChange={event => setForm({ ...form, is_active: event.target.checked })} /> Đang bán</label>
+        <div className="admin-form-actions"><button type="submit">{form.id ? 'Lưu thay đổi' : 'Thêm sản phẩm'}</button>{form.id && <button type="button" className="admin-secondary" onClick={() => setForm(emptyForm)}>Hủy</button>}</div>
+      </form>
+      <form className="admin-category-form" onSubmit={submitCategory}>
+        <h2>{categoryForm.id ? 'Cập nhật danh mục' : 'Thêm danh mục'}</h2>
+        <label>Tên danh mục<input value={categoryForm.name} onChange={event => setCategoryForm({ ...categoryForm, name: event.target.value })} /></label>
+        <label>Slug<input value={categoryForm.slug} onChange={event => setCategoryForm({ ...categoryForm, slug: event.target.value })} /></label>
+        <label className="admin-check"><input type="checkbox" checked={categoryForm.supports_stringing} onChange={event => setCategoryForm({ ...categoryForm, supports_stringing: event.target.checked })} /> Hỗ trợ đan cước</label>
+        <div className="admin-form-actions"><button type="submit">{categoryForm.id ? 'Lưu danh mục' : 'Thêm danh mục'}</button>{categoryForm.id && <button type="button" className="admin-secondary" onClick={() => setCategoryForm({ id: null, name: '', slug: '', supports_stringing: false })}>Hủy</button>}</div>
+      </form>
+      {categories.length > 0 && <div className="admin-category-list"><h2>Danh mục</h2>{categories.map(category => <div key={category.id}><span>{category.name}</span><button onClick={() => setCategoryForm({ id: category.id, name: category.name, slug: category.slug, supports_stringing: category.supports_stringing })}>Sửa</button><button className="admin-delete" onClick={() => removeCategory(category)}>Xóa</button></div>)}</div>}
+      </div>
+      <section className="admin-table-wrap"><h2>Danh sách sản phẩm</h2>{products.length ? <div className="admin-table"><table><thead><tr><th>Tên</th><th>Danh mục</th><th>Giá</th><th>Tồn</th><th>Trạng thái</th><th></th></tr></thead><tbody>{products.map(product => <tr key={product.id}><td>{product.name}</td><td>{product.category?.name}</td><td>{new Intl.NumberFormat('vi-VN').format(product.discount_price || product.price)} ₫</td><td>{product.stock}</td><td>{product.is_active ? 'Đang bán' : 'Ẩn'}</td><td><button onClick={() => edit(product)}>Sửa</button><button className="admin-delete" onClick={() => remove(product)}>Xóa</button></td></tr>)}</tbody></table></div> : <p className="admin-empty">Nhập token Admin và kết nối để tải sản phẩm.</p>}</section>
+    </div>
+  </main>;
+}
+
 function App() {
   const [selected, setSelected] = useState(() => new URLSearchParams(location.search).get('product'));
   const [search, setSearch] = useState('');
   const [toast, setToast] = useState('');
+  const [products, setProducts] = useState(() => mockProducts.map(toStorefrontProduct));
   useEffect(() => { const pop = () => setSelected(new URLSearchParams(location.search).get('product')); window.addEventListener('popstate', pop); return () => window.removeEventListener('popstate', pop); }, []);
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(''), 3800); return () => clearTimeout(timer); }, [toast]);
+  useEffect(() => {
+    let active = true;
+    fetch('/api/v1/products?per_page=100', { headers: { Accept: 'application/json' } })
+      .then(response => response.ok ? response.json() : Promise.reject(new Error('API products unavailable')))
+      .then(data => {
+        if (!active || !Array.isArray(data.data)) return;
+        setProducts(data.data.map(toStorefrontProduct));
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+  if (location.pathname === '/admin') return <><Header home={() => { location.href = '/'; }} search="" setSearch={() => {}} notice={setToast} /><AdminPage /><footer className="site-footer"><div className="container footer-inner"><div><strong>SMASH</strong><span>Đồ cầu lông cho cuộc chơi của bạn.</span></div><p>Quản trị · Nhóm 6767</p></div></footer></>;
   if (location.pathname === '/status') return <StatusPage />;
   const product = products.find(item => item.id === selected);
   const home = () => { history.pushState({}, '', '/'); setSelected(null); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const open = item => { history.pushState({}, '', `/?product=${encodeURIComponent(item.id)}`); setSelected(item.id); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const updateSearch = value => { setSearch(value); if (selected) home(); };
-  return <><Header home={home} search={search} setSearch={updateSearch} notice={setToast} />{product ? <ProductDetail product={product} home={home} notice={setToast} /> : <Storefront open={open} notice={setToast} search={search} setSearch={setSearch} />}<footer className="site-footer"><div className="container footer-inner"><div><strong>SMASH</strong><span>Đồ cầu lông cho cuộc chơi của bạn.</span></div><p>Giao diện demo · Nhóm 6767</p><a href="/status">Kiểm tra hệ thống</a></div></footer>{toast && <div className="toast" role="status"><span>{toast}</span><button onClick={() => setToast('')} aria-label="Đóng thông báo"><Icon name="close" size={18} /></button></div>}</>;
+  return <><Header home={home} search={search} setSearch={updateSearch} notice={setToast} />{product ? <ProductDetail product={product} home={home} notice={setToast} /> : <Storefront open={open} notice={setToast} search={search} setSearch={setSearch} products={products} />}<footer className="site-footer"><div className="container footer-inner"><div><strong>SMASH</strong><span>Đồ cầu lông cho cuộc chơi của bạn.</span></div><p>Giao diện demo · Nhóm 6767</p><a href="/status">Kiểm tra hệ thống</a></div></footer>{toast && <div className="toast" role="status"><span>{toast}</span><button onClick={() => setToast('')} aria-label="Đóng thông báo"><Icon name="close" size={18} /></button></div>}</>;
 }
 
 createRoot(document.getElementById('root')).render(<App />);
