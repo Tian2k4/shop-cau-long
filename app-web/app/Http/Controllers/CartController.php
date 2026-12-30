@@ -30,9 +30,9 @@ class CartController extends Controller
         $existingItem = $cart->items()->where('product_id', $product->id)->first();
         $newQuantity = ($existingItem ? $existingItem->quantity : 0) + $validated['quantity'];
 
-        if (! $product->is_active || $product->stock < 1 || $newQuantity > $product->stock) {
+        if ($product->stock < 1 || $newQuantity > $product->stock) {
             return response()->json([
-                'message' => 'Sản phẩm hiện không thể mua hoặc số lượng yêu cầu vượt quá tồn kho.',
+                'message' => 'Số lượng yêu cầu vượt quá tồn kho hiện tại.',
                 'available_stock' => $product->stock,
             ], 422);
         }
@@ -60,9 +60,9 @@ class CartController extends Controller
         ]);
 
         $product = $cartItem->product;
-        if (! $product->is_active || $product->stock < 1 || $validated['quantity'] > $product->stock) {
+        if ($product->stock < 1 || $validated['quantity'] > $product->stock) {
             return response()->json([
-                'message' => 'Sản phẩm hiện không thể mua hoặc số lượng yêu cầu vượt quá tồn kho.',
+                'message' => 'Số lượng yêu cầu vượt quá tồn kho hiện tại.',
                 'available_stock' => $product->stock,
             ], 422);
         }
@@ -91,7 +91,7 @@ class CartController extends Controller
 
     private function formatCart(Cart $cart): array
     {
-        $cart->load('items.product.category');
+        $cart->load('items.product');
 
         $items = $cart->items->map(function (CartItem $item) {
             $product = $item->product;
@@ -100,11 +100,11 @@ class CartController extends Controller
                 'id' => $item->id,
                 'product_id' => $item->product_id,
                 'name' => $product->name,
-                'category' => $product->getRelation('category')?->name ?? $product->getRawOriginal('category'),
-                'unit_price' => $product->sale_price,
+                'category' => $product->category,
+                'unit_price' => $product->price,
                 'quantity' => $item->quantity,
                 'available_quantity' => $product->stock,
-                'subtotal' => $product->sale_price * $item->quantity,
+                'subtotal' => $product->price * $item->quantity,
             ];
         })->values();
 

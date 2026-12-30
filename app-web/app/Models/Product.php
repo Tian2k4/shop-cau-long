@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,11 +31,6 @@ class Product extends Model
             'specs' => 'array',
             'is_active' => 'boolean',
         ];
-    }
-
-    protected function salePrice(): Attribute
-    {
-        return Attribute::get(fn (): int => $this->discount_price ?? $this->price);
     }
 
     public function category(): BelongsTo

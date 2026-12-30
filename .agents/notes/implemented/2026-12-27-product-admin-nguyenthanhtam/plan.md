@@ -19,7 +19,7 @@ Hoàn thành gói 03: migration dữ liệu, seeder, API đọc/sửa danh mục
 
 ## Out of Scope
 - Đăng ký/đăng nhập Google/Facebook của gói 02.
-- Triển khai mới nghiệp vụ giỏ hàng/đơn hàng, thanh toán và email; chỉ cập nhật điểm nối giá, danh mục và trạng thái sản phẩm tại API giỏ/đơn đã có.
+- Giỏ hàng, đơn hàng, thanh toán và email.
 - Chatbot AI.
 
 ## Các bước
@@ -34,7 +34,6 @@ Hoàn thành gói 03: migration dữ liệu, seeder, API đọc/sửa danh mục
 ## Validation
 - Migration + seeder trên SQLite test.
 - `php artisan test --filter=Product`.
-- `php artisan test --filter=CartAndOrder` cho giá khuyến mãi ở giỏ/đơn.
 - Pint `--test` trên file PHP đã sửa.
 - `pnpm build` trong `frontend/`.
 - `scripts/check.ps1`.
@@ -44,7 +43,7 @@ Hoàn thành gói 03: migration dữ liệu, seeder, API đọc/sửa danh mục
 ## Dữ liệu / API / cấu hình
 - PostgreSQL là DB chính; SQLite in-memory dùng cho test.
 - `specs` là JSON và lưu kiểu JSONB trên PostgreSQL.
-- Giữ nguyên API/auth/cart/order đã có trên `main`; cập nhật các điểm nối chỉ khi hợp đồng sản phẩm yêu cầu.
+- Giữ nguyên API/auth/cart/order đã có trên `main`.
 - Không commit `.env`, khóa, token hoặc thông tin thanh toán.
 
 ## Rollback

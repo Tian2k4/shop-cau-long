@@ -55,19 +55,19 @@ class OrderController extends Controller
             foreach ($cart->items as $cartItem) {
                 $product = $products->get($cartItem->product_id);
 
-                if (! $product || ! $product->is_active || $product->stock < $cartItem->quantity) {
+                if (! $product || $product->stock < $cartItem->quantity) {
                     throw ValidationException::withMessages([
-                        'cart' => ["Sản phẩm {$product?->name} hiện không thể đặt hàng hoặc không đủ tồn kho."],
+                        'cart' => ["Sản phẩm {$product?->name} không đủ tồn kho."],
                     ]);
                 }
 
-                $lineTotal = $product->sale_price * $cartItem->quantity;
+                $lineTotal = $product->price * $cartItem->quantity;
                 $totalAmount += $lineTotal;
 
                 $orderItemsData[] = [
                     'product_id' => $product->id,
                     'product_name' => $product->name,
-                    'unit_price' => $product->sale_price,
+                    'unit_price' => $product->price,
                     'quantity' => $cartItem->quantity,
                 ];
             }
@@ -103,6 +103,6 @@ class OrderController extends Controller
 
     private function generateOrderCode(): string
     {
-        return 'ORD-'.now()->format('Ymd').'-'.strtoupper(Str::random(6));
+        return 'ORD-' . now()->format('Ymd') . '-' . strtoupper(Str::random(6));
     }
 }

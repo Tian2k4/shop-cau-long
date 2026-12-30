@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
@@ -100,84 +99,5 @@ class CartAndOrderTest extends TestCase
         $this->actingAs($user)->getJson('/api/orders')->assertOk()->assertJsonCount(1, 'orders');
         $this->actingAs($user)->getJson("/api/orders/{$orderId}")->assertOk();
         $this->actingAs($otherUser)->getJson("/api/orders/{$orderId}")->assertForbidden();
-    }
-
-    public function test_cart_and_order_use_discounted_product_price_and_category_name(): void
-    {
-        $user = User::factory()->create();
-        $category = Category::create([
-            'name' => 'Vợt cầu lông',
-            'slug' => 'vot-cau-long',
-            'supports_stringing' => true,
-        ]);
-        $product = Product::create([
-            'category_id' => $category->id,
-            'slug' => 'aero-88',
-            'name' => 'Vợt cầu lông Aero 88',
-            'price' => 2290000,
-            'discount_price' => 1890000,
-            'stock' => 4,
-        ]);
-
-        $this->actingAs($user)
-            ->postJson('/api/cart/items', [
-                'product_id' => $product->id,
-                'quantity' => 2,
-            ])
-            ->assertCreated()
-            ->assertJsonPath('total_amount', 3780000)
-            ->assertJsonPath('items.0.category', 'Vợt cầu lông')
-            ->assertJsonPath('items.0.unit_price', 1890000);
-
-        $this->actingAs($user)
-            ->postJson('/api/orders', [
-                'shipping_name' => 'Nguyễn Thanh Tâm',
-                'shipping_phone' => '0901234567',
-                'shipping_address' => '123 Lê Lợi',
-            ])
-            ->assertCreated()
-            ->assertJsonPath('order.total_amount', 3780000)
-            ->assertJsonPath('order.items.0.unit_price', 1890000);
-    }
-
-    public function test_inactive_products_cannot_be_added_updated_or_ordered(): void
-    {
-        $user = User::factory()->create();
-        $product = Product::create([
-            'slug' => 'inactive-racket',
-            'name' => 'Vợt tạm ngừng bán',
-            'category' => 'Vợt cầu lông',
-            'price' => 1890000,
-            'stock' => 4,
-        ]);
-
-        $this->actingAs($user)
-            ->postJson('/api/cart/items', [
-                'product_id' => $product->id,
-                'quantity' => 1,
-            ])
-            ->assertCreated();
-
-        $product->update(['is_active' => false]);
-
-        $this->actingAs($user)
-            ->postJson('/api/cart/items', [
-                'product_id' => $product->id,
-                'quantity' => 1,
-            ])
-            ->assertUnprocessable();
-
-        $cartItemId = $this->actingAs($user)->getJson('/api/cart')->json('items.0.id');
-        $this->actingAs($user)
-            ->patchJson("/api/cart/items/{$cartItemId}", ['quantity' => 2])
-            ->assertUnprocessable();
-
-        $this->actingAs($user)
-            ->postJson('/api/orders', [
-                'shipping_name' => 'Nguyễn Thanh Tâm',
-                'shipping_phone' => '0901234567',
-                'shipping_address' => '123 Lê Lợi',
-            ])
-            ->assertUnprocessable();
     }
 }

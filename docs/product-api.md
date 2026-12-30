@@ -4,7 +4,6 @@ Base URL local: `http://127.0.0.1:8000/api/v1`
 
 Các API đọc là public. API quản trị yêu cầu Sanctum Bearer Token của tài khoản có `role=admin`; không đưa token thật vào tài liệu hoặc Git.
 Postman collection dùng cho gói 01/04/05: [product-api.postman_collection.json](./product-api.postman_collection.json). Response mẫu và giải thích nằm trong tài liệu này. Trước khi chạy request Admin, điền `admin_token`; các ID danh mục/sản phẩm để trống mặc định để tránh sửa/xóa dữ liệu mẫu ngoài ý muốn.
-Sản phẩm `is_active=false` không xuất hiện ở API public và không thể thêm/cập nhật vào giỏ hoặc đặt hàng; các thao tác giỏ/đơn sẽ trả `422` nếu sản phẩm bị ẩn sau khi đã thêm vào giỏ.
 
 ## Danh mục
 
