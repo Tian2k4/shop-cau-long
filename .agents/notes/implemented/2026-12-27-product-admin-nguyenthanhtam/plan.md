@@ -1,6 +1,7 @@
 # Implementation Plan: Quản trị danh mục và sản phẩm
 
 ID: 2026-12-27-product-admin-nguyenthanhtam
+Task IDs: 03.01–03.08
 Proposal: .agents/notes/proposed/2026-12-27-product-admin-nguyenthanhtam.md
 Owner: Nguyễn Thanh Tâm
 
