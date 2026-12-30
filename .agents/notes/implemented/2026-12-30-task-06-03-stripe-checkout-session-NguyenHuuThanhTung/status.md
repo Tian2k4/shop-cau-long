@@ -2,7 +2,7 @@
 
 ID: 2026-12-30-task-06-03-stripe-checkout-session-NguyenHuuThanhTung
 Status: blocked
-Git: not_requested
+Git: pushed
 Owner: Nguyễn Hữu Thanh Tùng
 Last Updated: 2026-12-30
 
