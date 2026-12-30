@@ -2,7 +2,7 @@
 
 ID: 2026-12-30-task-06-05-payment-confirmation-email-NguyenHuuThanhTung
 Status: blocked
-Git: committed
+Git: pushed
 Owner: Nguyễn Hữu Thanh Tùng
 Last Updated: 2026-12-30
 
