@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { mockCategories, mockProducts } from './data/mockProducts.js';
 import './styles.css';
 import './task05/styles.css';
+import './auth.css';
+import './auth-status.css';
+import { AuthPage, AuthStatus, OAuthCallbackPage } from './AuthPage.jsx';
 import {
   CartPage,
   CheckoutPage,
@@ -94,8 +97,8 @@ function ProductArt({ product, large = false }) {
   return <div className={`product-art${large ? ' product-art-large' : ''}`} style={{ '--art-color': color }}><svg viewBox="0 0 340 340" role="img" aria-label={`Hình minh họa ${product.name}`}><circle cx="170" cy="170" r="137" fill="none" stroke={color} strokeOpacity=".15" /><circle cx="170" cy="170" r="116" fill="none" stroke={color} strokeOpacity=".15" />{drawing}</svg></div>;
 }
 
-function Header({ home, search, setSearch, notice, openCart }) {
-  return <><div className="top-strip"><div className="container strip-inner"><span>SHOP CẦU LÔNG · NHÓM 6767</span><span>Giao diện sản phẩm minh họa</span></div></div><header className="site-header"><div className="container header-inner"><button className="brand" onClick={home} aria-label="Về trang cửa hàng"><span className="brand-mark">S<span>✦</span></span><span className="brand-text">SMASH<small>ĐỒ CẦU LÔNG</small></span></button><nav className="header-nav" aria-label="Điều hướng chính"><button onClick={home}>Cửa hàng</button><button onClick={() => notice('Danh mục sẽ được kết nối ở task tiếp theo.')}>Danh mục</button><button onClick={() => notice('Trang giới thiệu đang được chuẩn bị.')}>Về chúng tôi</button></nav><label className="header-search"><Icon name="search" size={19} /><input aria-label="Tìm sản phẩm" placeholder="Tìm vợt, giày, phụ kiện..." value={search} onChange={e => setSearch(e.target.value)} /></label><div className="header-actions"><button aria-label="Tài khoản" onClick={() => notice('Đăng nhập sẽ được kết nối ở gói 02.')}><Icon name="user" /></button><button aria-label="Giỏ hàng" onClick={openCart}><Icon name="bag" /></button></div></div></header></>;
+function Header({ home, search, setSearch, notice, openCart, openAuth }) {
+  return <><div className="top-strip"><div className="container strip-inner"><span>SHOP CẦU LÔNG · NHÓM 6767</span><span>Giao diện sản phẩm minh họa</span></div></div><header className="site-header"><div className="container header-inner"><button className="brand" onClick={home} aria-label="Về trang cửa hàng"><span className="brand-mark">S<span>✦</span></span><span className="brand-text">SMASH<small>ĐỒ CẦU LÔNG</small></span></button><nav className="header-nav" aria-label="Điều hướng chính"><button onClick={home}>Cửa hàng</button><button onClick={() => notice('Danh mục sẽ được kết nối ở task tiếp theo.')}>Danh mục</button><button onClick={() => notice('Trang giới thiệu đang được chuẩn bị.')}>Về chúng tôi</button></nav><label className="header-search"><Icon name="search" size={19} /><input aria-label="Tìm sản phẩm" placeholder="Tìm vợt, giày, phụ kiện..." value={search} onChange={e => setSearch(e.target.value)} /></label><div className="header-actions"><AuthStatus /><button aria-label="Tài khoản" onClick={openAuth}><Icon name="user" /></button><button aria-label="Giỏ hàng" onClick={openCart}><Icon name="bag" /></button></div></div></header></>;
 }
 
 function ProductCard({ product, open, notice: addToCart }) {
@@ -312,7 +315,10 @@ function App() {
       .catch(() => {});
     return () => { active = false; };
   }, []);
-  if (route === '/admin') return <><Header home={() => { location.href = '/'; }} search="" setSearch={() => {}} notice={setToast} openCart={() => { location.href = '/cart'; }} /><AdminPage /><footer className="site-footer"><div className="container footer-inner"><div><strong>SMASH</strong><span>Đồ cầu lông cho cuộc chơi của bạn.</span></div><p>Quản trị · Nhóm 6767</p></div></footer></>;
+  if (route === '/login') return <AuthPage mode="login" />;
+  if (route === '/register') return <AuthPage mode="register" />;
+  if (route === '/oauth/callback') return <OAuthCallbackPage />;
+  if (route === '/admin') return <><Header home={() => { location.href = '/'; }} search="" setSearch={() => {}} notice={setToast} openCart={() => { location.href = '/cart'; }} openAuth={() => { location.href = '/login'; }} /><AdminPage /><footer className="site-footer"><div className="container footer-inner"><div><strong>SMASH</strong><span>Đồ cầu lông cho cuộc chơi của bạn.</span></div><p>Quản trị · Nhóm 6767</p></div></footer></>;
   if (route === '/status') return <StatusPage />;
   const product = products.find(item => item.id === selected);
   const navigate = path => { history.pushState({}, '', path); setRoute(path); setSelected(null); window.scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -362,7 +368,7 @@ function App() {
   }
   return (
     <>
-      <Header home={home} search={search} setSearch={updateSearch} notice={setToast} openCart={() => navigate('/cart')} />
+      <Header home={home} search={search} setSearch={updateSearch} notice={setToast} openCart={() => navigate('/cart')} openAuth={() => navigate('/login')} />
       {task05Page || (product
         ? <ProductDetail product={product} home={home} notice={addToCart} />
         : <Storefront open={open} notice={addToCart} search={search} setSearch={setSearch} products={products} />)}
