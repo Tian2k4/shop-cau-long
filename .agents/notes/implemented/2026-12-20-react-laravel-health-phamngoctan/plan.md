@@ -27,3 +27,6 @@ Giữ GET /api/health và Vite proxy; không sửa dữ liệu.
 
 ## Rollback
 Hoàn tác riêng cấu hình và tài liệu 01.03; giữ nguyên code và dữ liệu khác.
+
+## Điều chỉnh nghiệm thu ngày 2026-12-29
+Theo [quyết định mới](../../proposed/2026-12-29-close-01-03-phamngoctan.md), xác nhận từ thành viên khác ở bước 3 và phần Validation phía trên trở thành kiểm tra bổ sung, không còn là điều kiện để hoàn thành Task 01.03. Giữ kế hoạch cũ để theo dõi lịch sử quyết định.
