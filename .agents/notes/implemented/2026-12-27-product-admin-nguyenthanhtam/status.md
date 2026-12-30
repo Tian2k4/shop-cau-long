@@ -2,7 +2,7 @@
 
 ID: 2026-12-27-product-admin-nguyenthanhtam
 Task IDs: 03.01–03.08
-Status: validation
+Status: blocked
 Git: pushed
 Owner: Nguyễn Thanh Tâm
 Last Updated: 2026-12-31
@@ -19,10 +19,11 @@ Last Updated: 2026-12-31
 - Thêm migration regression test để xác nhận role Admin được giữ và token cũ bị thay thế an toàn.
 
 ## In Progress
-- Hoàn thiện bàn giao PR Task 03 theo template; commit `d35616a` đã được push lên nhánh cá nhân.
+- Đã review, kiểm chứng, commit và push nhánh Task 03; PR được người dùng duyệt nhưng chưa thể gửi.
 
 ## Blocked
 - Chưa xác nhận migration trên PostgreSQL; chỉ chạy kiểm thử SQLite in-memory để tránh dùng DB local/dùng chung.
+- Chưa có phiên GitHub đã đăng nhập để gửi PR; trình duyệt hiện vẫn ở trang đăng nhập Google. Không xử lý credential.
 
 ## Validation
 | Kiểm tra | Kết quả | Bằng chứng |
@@ -35,7 +36,7 @@ Last Updated: 2026-12-31
 | Notes index | PASS | `scripts/notes-index.ps1 -Check`: 16 proposals, 7 bugs. |
 | Postman collection JSON | PASS | Parse thành công bằng `ConvertFrom-Json`. |
 | PostgreSQL migration smoke | NOT_RUN | Không chạy trên DB local/dùng chung; test mặc định dùng SQLite. |
-| Pull Request | NOT_RUN | Chưa mở PR; không merge vào `main`. |
+| Pull Request | NOT_RUN | Chưa mở vì chưa xác nhận được phiên GitHub đã đăng nhập; người dùng đã duyệt tạo PR, không merge. |
 
 ## Deviations From Plan
 - `main` đã có auth/Sanctum, bảng `products` cơ sở và giỏ/đơn. Tích hợp bằng cách tái sử dụng các phần đó, không mang lại auth middleware, token migration hoặc sản phẩm mock cũ từ nhánh Task 03.
@@ -45,4 +46,4 @@ Last Updated: 2026-12-31
 - Admin chỉ chỉnh một số trường thông số phổ biến; form và API giữ các khóa JSONB khác theo danh mục thay vì xóa chúng.
 
 ## Next Actions
-- Chờ xác nhận ngay trước thao tác tạo PR vào `main`; không merge.
+- Sau khi có phiên GitHub đã đăng nhập, tạo PR vào `main`; không merge.
