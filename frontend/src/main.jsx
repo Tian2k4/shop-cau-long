@@ -89,14 +89,18 @@ function Icon({ name, size = 20 }) {
 }
 
 function ProductArt({ product, large = false }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  useEffect(() => setImageFailed(false), [product.thumbnail_url]);
+
   const color = product.color;
+  const imageUrl = product.thumbnail_url && !imageFailed ? product.thumbnail_url : null;
   let drawing;
   if (product.art === 'racket') drawing = <g transform="rotate(-29 170 155)"><ellipse cx="170" cy="108" rx="49" ry="75" fill="white" stroke={color} strokeWidth="9" /><ellipse cx="170" cy="108" rx="40" ry="66" fill="#f8fbfb" stroke={color} strokeWidth="2" />{[-28, -14, 0, 14, 28].map(x => <line key={x} x1={170 + x} x2={170 + x} y1="45" y2="171" stroke="#b8d0cf" strokeWidth="2" />)}{[72, 90, 108, 126, 144].map(y => <line key={y} x1="130" x2="210" y1={y} y2={y} stroke="#b8d0cf" strokeWidth="2" />)}<path d="M170 184v75" stroke={color} strokeWidth="11" /><path d="M170 246v51" stroke="#263c49" strokeWidth="16" strokeLinecap="round" /><path d="M162 262h16m-16 13h16m-16 13h16" stroke="#8db5ac" strokeWidth="2" /></g>;
   else if (product.art === 'shoe') drawing = <g transform="rotate(-8 170 180)"><path d="M68 200c32-7 47-38 61-70 17 9 33 25 43 42 18 25 42 28 77 33 18 3 24 17 23 31H70c-14-8-16-23-2-36Z" fill="white" stroke={color} strokeWidth="8" /><path d="M72 224h200" stroke="#344a52" strokeWidth="9" /><path d="m122 156 45 20m-59-5 49 19m-61-3 49 18" stroke={color} strokeWidth="5" /><path d="M202 203h54" stroke={color} strokeWidth="6" /></g>;
   else if (product.art === 'shuttle') drawing = <g transform="rotate(-25 170 165)"><path d="m137 167-60-100 85 49 9 68" fill="white" stroke={color} strokeWidth="5" /><path d="m149 169 17-112 34 91-33 37" fill="white" stroke={color} strokeWidth="5" /><path d="m166 170 57-90-10 103-45 12" fill="white" stroke={color} strokeWidth="5" /><path d="m141 175 28 17 10 29-18 17-30-25z" fill="#f8e6c1" stroke={color} strokeWidth="5" /></g>;
   else if (product.art === 'bag') drawing = <g><rect x="95" y="100" width="150" height="170" rx="20" fill="white" stroke={color} strokeWidth="8" /><path d="M130 104V83c0-23 79-23 79 0v21" fill="none" stroke={color} strokeWidth="8" /><rect x="111" y="182" width="118" height="65" rx="12" fill="#e7f0ef" stroke={color} strokeWidth="5" /><path d="M160 112v142" stroke="#bed4d1" strokeWidth="4" /></g>;
   else drawing = <g><circle cx="170" cy="165" r="95" fill="white" stroke={color} strokeWidth="10" /><circle cx="170" cy="165" r="65" fill="none" stroke="#c2d5d5" strokeWidth="4" /><circle cx="170" cy="165" r="35" fill="none" stroke="#c2d5d5" strokeWidth="4" /><path d="M75 165h190M170 70v190" stroke={color} strokeWidth="3" /></g>;
-  return <div className={`product-art${large ? ' product-art-large' : ''}`} style={{ '--art-color': color }}><svg viewBox="0 0 340 340" role="img" aria-label={`Hình minh họa ${product.name}`}><circle cx="170" cy="170" r="137" fill="none" stroke={color} strokeOpacity=".15" /><circle cx="170" cy="170" r="116" fill="none" stroke={color} strokeOpacity=".15" />{drawing}</svg></div>;
+  return <div className={`product-art${large ? ' product-art-large' : ''}`} style={{ '--art-color': color }}>{imageUrl ? <img className="product-photo" src={imageUrl} alt={`Hình sản phẩm ${product.name}`} onError={() => setImageFailed(true)} /> : <svg viewBox="0 0 340 340" role="img" aria-label={`Hình minh họa ${product.name}`}><circle cx="170" cy="170" r="137" fill="none" stroke={color} strokeOpacity=".15" /><circle cx="170" cy="170" r="116" fill="none" stroke={color} strokeOpacity=".15" />{drawing}</svg>}</div>;
 }
 
 function Header({ home, search, setSearch, notice, openCart, openAuth }) {
@@ -104,7 +108,10 @@ function Header({ home, search, setSearch, notice, openCart, openAuth }) {
 }
 
 function ProductCard({ product, open, notice: addToCart }) {
-  return <article className="product-card"><button className="product-image-button" onClick={() => open(product)} aria-label={`Xem chi tiết ${product.name}`}><ProductArt product={product} />{product.tag && <span className="product-badge">{product.tag}</span>}</button><div className="product-body"><span className="product-category">{product.category}</span><button className="product-title" onClick={() => open(product)}>{product.name}</button><div className="card-prices"><strong>{money(product.price)}</strong>{product.old && <del>{money(product.old)}</del>}</div><p className={`stock ${product.stock ? '' : 'out-of-stock'}`}>{product.stock ? `Còn ${product.stock} sản phẩm` : 'Hết hàng'}</p><button className="card-add" disabled={!product.stock} onClick={() => addToCart(product)}><Icon name="bag" size={18} />{product.stock ? 'Thêm vào giỏ' : 'Hết hàng'}</button></div></article>;
+  const isOutOfStock = product.stock === 0;
+  const isDiscounted = product.old !== null;
+
+  return <article className="product-card"><button className="product-image-button" onClick={() => open(product)} aria-label={`Xem chi tiết ${product.name}`}><ProductArt product={product} /><span className="product-badges">{isDiscounted && <span className="product-badge product-badge-sale">Khuyến mãi</span>}{isOutOfStock && <span className="product-badge product-badge-out-of-stock">Hết hàng</span>}</span></button><div className="product-body"><span className="product-category">{product.category}</span><button className="product-title" onClick={() => open(product)}>{product.name}</button><div className="card-prices"><strong>{money(product.price)}</strong>{product.old && <del>{money(product.old)}</del>}</div><p className={`stock ${product.stock ? '' : 'out-of-stock'}`}>{product.stock ? `Còn ${product.stock} sản phẩm` : 'Hết hàng'}</p><button className="card-add" disabled={!product.stock} onClick={() => addToCart(product)}><Icon name="bag" size={18} />{product.stock ? 'Thêm vào giỏ' : 'Hết hàng'}</button></div></article>;
 }
 
 function Storefront({ open, notice, search, setSearch, products }) {

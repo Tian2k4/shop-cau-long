@@ -1,5 +1,5 @@
-// Bản mirror của DatabaseSeeder trên nhánh NguyenThanhTam.
-// Giữ các key trùng schema để adapter API/mock dùng cùng một đầu vào.
+// Dữ liệu mock của Gói 04, giữ schema để adapter API/mock dùng cùng một đầu vào.
+// Ba mẫu có discount_price hợp lệ để kiểm tra badge và giá khuyến mãi trên UI.
 export const mockCategories = [
   { id: 1, name: 'Vợt cầu lông', slug: 'vot-cau-long', supports_stringing: true },
   { id: 2, name: 'Giày cầu lông', slug: 'giay-cau-long', supports_stringing: false },
@@ -9,13 +9,13 @@ export const mockCategories = [
 ];
 
 export const mockProducts = [
-  { id: 1, category_id: 1, name: 'Aero 88', slug: 'aero-88', price: 1890000, discount_price: 2290000, stock: 12, thumbnail_url: null, specs: { weight: '4U', balance: 'Hơi nặng đầu', stiffness: 'Trung bình', max_string_tension: '30 lbs' }, is_active: true },
+  { id: 1, category_id: 1, name: 'Aero 88', slug: 'aero-88', price: 1890000, discount_price: 1690000, stock: 12, thumbnail_url: null, specs: { weight: '4U', balance: 'Hơi nặng đầu', stiffness: 'Trung bình', max_string_tension: '30 lbs' }, is_active: true },
   { id: 2, category_id: 1, name: 'Drive 70', slug: 'drive-70', price: 2650000, discount_price: null, stock: 5, thumbnail_url: null, specs: { weight: '3U', balance: 'Nặng đầu', stiffness: 'Cứng', max_string_tension: '32 lbs' }, is_active: true },
   { id: 3, category_id: 1, name: 'Blade Lite', slug: 'blade-lite', price: 1390000, discount_price: null, stock: 0, thumbnail_url: null, specs: { weight: '5U', balance: 'Nhẹ đầu', stiffness: 'Mềm', max_string_tension: '27 lbs' }, is_active: true },
-  { id: 4, category_id: 1, name: 'Thunder Speed', slug: 'thunder-speed', price: 2150000, discount_price: 2390000, stock: 9, thumbnail_url: null, specs: { weight: '4U', balance: 'Cân bằng', stiffness: 'Trung bình', max_string_tension: '30 lbs' }, is_active: true },
+  { id: 4, category_id: 1, name: 'Thunder Speed', slug: 'thunder-speed', price: 2150000, discount_price: 1950000, stock: 9, thumbnail_url: null, specs: { weight: '4U', balance: 'Cân bằng', stiffness: 'Trung bình', max_string_tension: '30 lbs' }, is_active: true },
   { id: 5, category_id: 1, name: 'Master 100', slug: 'master-100', price: 3200000, discount_price: null, stock: 4, thumbnail_url: null, specs: { weight: '3U', balance: 'Cân bằng', stiffness: 'Cứng', max_string_tension: '33 lbs' }, is_active: true },
   { id: 6, category_id: 1, name: 'Power Smash', slug: 'power-smash', price: 1750000, discount_price: null, stock: 16, thumbnail_url: null, specs: { weight: '4U', balance: 'Nặng đầu', stiffness: 'Cứng', max_string_tension: '31 lbs' }, is_active: true },
-  { id: 7, category_id: 1, name: 'Control 66', slug: 'control-66', price: 980000, discount_price: 1200000, stock: 20, thumbnail_url: null, specs: { weight: '5U', balance: 'Nhẹ đầu', stiffness: 'Mềm', max_string_tension: '26 lbs' }, is_active: true },
+  { id: 7, category_id: 1, name: 'Control 66', slug: 'control-66', price: 980000, discount_price: 890000, stock: 20, thumbnail_url: null, specs: { weight: '5U', balance: 'Nhẹ đầu', stiffness: 'Mềm', max_string_tension: '26 lbs' }, is_active: true },
   { id: 8, category_id: 1, name: 'Elite Pro', slug: 'elite-pro', price: 2890000, discount_price: null, stock: 7, thumbnail_url: null, specs: { weight: '3U', balance: 'Nặng đầu', stiffness: 'Cứng', max_string_tension: '32 lbs' }, is_active: true },
   { id: 9, category_id: 2, name: 'Court Pro', slug: 'court-pro', price: 1450000, discount_price: null, stock: 8, thumbnail_url: null, specs: { upper: 'Mesh', sole: 'Cao su', fit: 'Thường' }, is_active: true },
   { id: 10, category_id: 2, name: 'Flex Court', slug: 'flex-court', price: 1190000, discount_price: null, stock: 7, thumbnail_url: null, specs: { upper: 'Tổng hợp', sole: 'Cao su', fit: 'Ôm chân' }, is_active: true },
