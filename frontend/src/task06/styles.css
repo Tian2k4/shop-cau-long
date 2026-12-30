@@ -1,0 +1,13 @@
+.task06-result{min-height:60vh;padding:54px 0 76px}
+.task06-result-card{max-width:680px;margin:0 auto;padding:clamp(22px,5vw,42px);border:1px solid #dce7e7;border-radius:16px;background:#fff;box-shadow:0 12px 36px #173d4b0c}
+.task06-result-card h1{margin:12px 0;font-size:clamp(25px,4vw,34px);letter-spacing:-.035em;color:var(--ink)}
+.task06-result-card>p{color:var(--muted);font-size:14px;line-height:1.7}
+.task06-result-paid{border-top:5px solid #27815e}
+.task06-result-failed,.task06-result-cancelled,.task06-result-expired{border-top:5px solid #aa6a39}
+.task06-result-pending{border-top:5px solid #b3933d}
+.task06-result-details{display:grid;gap:0;margin:24px 0;border-top:1px solid #e6eded}
+.task06-result-details>div{display:flex;justify-content:space-between;gap:18px;padding:13px 0;border-bottom:1px solid #e6eded;font-size:13px}
+.task06-result-details dt{color:var(--muted)}
+.task06-result-details dd{margin:0;color:var(--ink);font-weight:700;text-align:right}
+.task06-result-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+@media(max-width:560px){.task06-result{padding-top:30px}.task06-result-actions{display:grid}.task06-result-actions>*{width:100%}}

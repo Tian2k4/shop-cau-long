@@ -66,8 +66,8 @@ class StripeCheckoutSessionService
                 'mode' => 'payment',
                 'client_reference_id' => (string) $order->getKey(),
                 'line_items' => $lineItems,
-                'success_url' => $frontendUrl.'/payment/result?session_id={CHECKOUT_SESSION_ID}',
-                'cancel_url' => $frontendUrl.'/payment/result?cancelled=1&order_code='.rawurlencode($order->order_code),
+                'success_url' => $frontendUrl.'/payment/result?order_id='.$order->getKey().'&session_id={CHECKOUT_SESSION_ID}',
+                'cancel_url' => $frontendUrl.'/payment/result?order_id='.$order->getKey().'&cancelled=1&order_code='.rawurlencode($order->order_code),
                 'metadata' => $metadata,
                 'payment_intent_data' => [
                     'metadata' => $metadata,

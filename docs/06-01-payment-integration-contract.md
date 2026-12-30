@@ -1,4 +1,4 @@
-# Hợp đồng tích hợp thanh toán và email
+﻿# Hợp đồng tích hợp thanh toán và email
 
 Phạm vi tài liệu này là task 06.01. Nội dung khóa các điểm nối để task 06.02–06.08 có thể triển khai theo cùng một quy ước. Tài liệu không có khóa Stripe, webhook secret, SMTP password hoặc dữ liệu người mua.
 
@@ -66,8 +66,8 @@ Webhook phải xác minh chữ ký, tra theo Stripe event/session identifier, kh
 2. Backend tạo Stripe Checkout Session ở test mode. Một attempt ghi session ID, trạng thái ban đầu và currency/amount đã gửi.
 3. Frontend chuyển người mua tới URL Checkout do Stripe trả về. Success/cancel URL chỉ điều hướng về giao diện kết quả.
 4. Stripe gửi webhook tới Laravel. Laravel xác minh chữ ký và dữ liệu, cập nhật attempt/order có tính idempotent.
-5. Khi order chuyển sang `paid` lần đầu, hệ thống phát một email xác nhận qua Mailtrap sandbox trong môi trường kiểm thử.
-6. Giao diện kết quả đọc trạng thái từ Laravel. Không hiển thị trạng thái `paid` chỉ vì quay lại success URL.
+5. Khi order chuyển sang `paid` lần đầu, task 06.05 phát email xác nhận qua Mailtrap sandbox.
+6. Task 06.04 hiển thị kết quả bằng trạng thái đọc từ Laravel, không chỉ dựa vào success URL.
 
 ### API Task 06.03
 
@@ -75,8 +75,19 @@ Webhook phải xác minh chữ ký, tra theo Stripe event/session identifier, kh
 - Backend chỉ tạo Session khi order còn `pending`, có item snapshot hợp lệ và tổng item khớp `orders.total_amount`.
 - Request không nhận amount hoặc currency từ client. Backend lưu một payment attempt `pending`, gửi `unit_price` VND nguyên đơn vị và quantity cho Stripe Checkout, rồi lưu `stripe_session_id`.
 - Response thành công gồm `payment_id`, `checkout_url` và `order_code`. Client điều hướng tới `checkout_url`.
-- `success_url` và `cancel_url` hướng về `{FRONTEND_URL}/payment/result`. Task 06.05 sẽ xây trang này và đọc trạng thái hiện tại từ Laravel.
+- `success_url` và `cancel_url` hướng về `{FRONTEND_URL}/payment/result`. Task 06.04 xây trang này và đọc trạng thái hiện tại từ Laravel.
+- Callback mang `order_id`; success callback còn mang `session_id` do Stripe thay thế. Cancel callback chỉ mang `order_id` và mã đơn để trang kết quả truy vấn trạng thái hiện tại.
 - API từ chối cấu hình không phải Stripe test key. Lỗi tạo phiên trả thông báo chung và không đánh dấu order đã thanh toán.
+
+### API và email Task 06.04–06.05
+
+- `POST /api/v1/payments/stripe/webhook` là endpoint Stripe gọi, không dùng Sanctum. Laravel xác minh `Stripe-Signature` bằng raw body và `STRIPE_WEBHOOK_SECRET`; chữ ký sai bị từ chối.
+- Event ID lưu ở `stripe_webhook_events.event_id` có unique constraint. Session phải khớp payment, order metadata, amount VND và currency trước khi thay đổi trạng thái.
+- `checkout.session.completed` chỉ đánh dấu đã trả tiền khi `payment_status=paid`. Async success/failure và session expired cập nhật payment attempt tương ứng.
+- Mỗi đơn chỉ có tối đa một payment attempt pending để tránh mở nhiều Checkout Session có thể thu cùng đơn.
+- `GET /api/v1/orders/{order}/payment-status` yêu cầu `auth:sanctum` và chủ đơn. Có thể truyền `session_id` để giới hạn kết quả vào Checkout Session cụ thể.
+- Task 06.04 dùng trang `/payment/result` gọi API trạng thái backend. Query string `cancelled`/`session_id` không tự xác nhận hoặc phủ nhận thanh toán; khi event chưa tới, giao diện hiển thị pending.
+- Task 06.05 gửi email Mailtrap một lần khi order chuyển sang `paid`; lỗi gửi được bắt và không làm webhook thất bại.
 
 ## Cấu hình môi trường
 
@@ -92,7 +103,7 @@ Các tên dưới đây là hợp đồng cấu hình dự kiến cho những ta
 | `MAIL_SCHEME`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Sao chép đúng thông số SMTP của sandbox Mailtrap do nhóm quản lý. Không đưa giá trị thật vào `.env.example`. |
 | `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Người gửi hiển thị của email test. |
 
-`config/services.php` hiện chưa có Stripe. Task 06.03 bổ sung cấu hình tương ứng. `config/mail.php` đã hỗ trợ SMTP qua các biến `MAIL_*`. Mailtrap Email Sandbox bắt email trong inbox test để kiểm tra, phù hợp cho task 06.06–06.08. Không dùng thông tin đăng nhập Mailtrap Email API thay cho SMTP sandbox.
+`config/services.php` hiện chưa có Stripe. Task 06.03 bổ sung cấu hình tương ứng. `config/mail.php` đã hỗ trợ SMTP qua các biến `MAIL_*`. Mailtrap Email Sandbox bắt email trong inbox test để kiểm tra, phù hợp cho task 06.05–06.08. Không dùng thông tin đăng nhập Mailtrap Email API thay cho SMTP sandbox.
 
 ## Dữ liệu test và bảo vệ secret
 
@@ -108,9 +119,8 @@ Các tên dưới đây là hợp đồng cấu hình dự kiến cho những ta
 |---|---|
 | 06.02 | Bổ sung lưu payment attempt, Stripe IDs và transaction state; giữ tổng VND và item snapshot. |
 | 06.03 | Tạo Checkout Session phía server từ dữ liệu đơn; trả URL Session cho frontend, không đánh dấu `paid` ở bước redirect. |
-| 06.04 | Xác minh chữ ký webhook, so khớp số tiền/tiền tệ/đơn, xử lý event trùng và cập nhật trạng thái. |
-| 06.05 | Trang kết quả gọi API đọc order/payment state hiện tại. |
-| 06.06 | Gửi xác nhận Mailtrap khi đơn đã `paid`, có chặn gửi trùng. |
+| 06.04 | Trang kết quả thành công/hủy đọc order/payment state hiện tại từ Laravel. |
+| 06.05 | Gửi email xác nhận Mailtrap khi đơn chuyển `paid`, có chặn gửi trùng. |
 | 06.07 | Nối checkout từ đơn do task 05 tạo, giữ lịch sử payment và email. |
 | 06.08 | Kiểm thử thành công, hủy, lỗi, webhook lặp và trạng thái chờ khi redirect về trước webhook. |
 

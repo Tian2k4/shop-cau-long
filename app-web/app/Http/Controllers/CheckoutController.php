@@ -7,6 +7,7 @@ use App\Models\Payment;
 use App\Services\StripeCheckoutSessionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Throwable;
@@ -48,11 +49,33 @@ class CheckoutController extends Controller
             return response()->json(['message' => 'Tổng tiền đơn hàng không khớp với chi tiết sản phẩm.'], 409);
         }
 
-        $payment = $order->payments()->create([
-            'amount' => $calculatedTotal,
-            'currency' => 'vnd',
-            'status' => Payment::STATUS_PENDING,
-        ]);
+        $attempt = DB::transaction(function () use ($order, $calculatedTotal): array {
+            $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->getKey());
+            if ($lockedOrder->status !== Order::STATUS_PENDING) {
+                return ['error' => 'order_not_pending'];
+            }
+
+            if ($lockedOrder->payments()->where('status', Payment::STATUS_PENDING)->exists()) {
+                return ['error' => 'payment_in_progress'];
+            }
+
+            return ['payment' => $lockedOrder->payments()->create([
+                'amount' => $calculatedTotal,
+                'currency' => 'vnd',
+                'status' => Payment::STATUS_PENDING,
+            ])];
+        });
+
+        if (($attempt['error'] ?? null) === 'order_not_pending') {
+            return response()->json(['message' => 'Đơn hàng không còn ở trạng thái chờ thanh toán.'], 409);
+        }
+
+        if (($attempt['error'] ?? null) === 'payment_in_progress') {
+            return response()->json(['message' => 'Đơn hàng đang có một phiên thanh toán chờ xử lý.'], 409);
+        }
+
+        /** @var Payment $payment */
+        $payment = $attempt['payment'];
 
         try {
             $session = $stripe->createSession($order, $payment);
