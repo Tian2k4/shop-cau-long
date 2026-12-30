@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { formatMoney, getItemsTotal } from './mockData.js';
 
 function DemoNotice() {
@@ -103,7 +104,7 @@ function ItemRows({ items, editable = false, onChangeQuantity, onRemove }) {
   );
 }
 
-function TotalSummary({ items, actionLabel, onAction, actionDisabled = false, note }) {
+function TotalSummary({ items, actionLabel, onAction, actionDisabled = false, actionType = 'button', note }) {
   const total = getItemsTotal(items);
 
   return (
@@ -120,7 +121,7 @@ function TotalSummary({ items, actionLabel, onAction, actionDisabled = false, no
       <p className="task05-summary-note">{note || 'Phí giao hàng chưa được tính trong bản xem trước.'}</p>
       {actionLabel && (
         <button
-          type="button"
+          type={actionType}
           className="task05-button task05-button-primary task05-summary-action"
           disabled={actionDisabled}
           onClick={onAction}
@@ -133,9 +134,15 @@ function TotalSummary({ items, actionLabel, onAction, actionDisabled = false, no
 }
 
 function OrderStatusBadge({ status }) {
-  const label = status === 'pending_payment' ? 'Chờ thanh toán' : 'Trạng thái demo';
+  const labels = {
+    pending: 'Chờ thanh toán',
+    pending_payment: 'Chờ thanh toán',
+    paid: 'Đã thanh toán',
+    cancelled: 'Đã hủy',
+    failed: 'Thanh toán thất bại',
+  };
 
-  return <span className="task05-status-badge">{label}</span>;
+  return <span className="task05-status-badge">{labels[status] || status || 'Chờ thanh toán'}</span>;
 }
 
 function OrderItems({ items }) {
@@ -185,43 +192,74 @@ export function CartPage({ items, onChangeQuantity, onRemove, onNavigate }) {
   );
 }
 
-export function CheckoutPage({ items, onNavigate, onConfirm }) {
+export function CheckoutPage({ items, onNavigate, onConfirm, submitting = false }) {
+  const [shippingName, setShippingName] = useState('');
+  const [shippingPhone, setShippingPhone] = useState('');
+  const [shippingAddress, setShippingAddress] = useState('');
+  const [note, setNote] = useState('');
+
+  const handleSubmit = event => {
+    event.preventDefault();
+    onConfirm({
+      shipping_name: shippingName.trim(),
+      shipping_phone: shippingPhone.trim(),
+      shipping_address: shippingAddress.trim(),
+      note: note.trim() || null,
+    });
+  };
+
   return (
     <main className="container task05-page">
-      <DemoNotice />
       <PageHeading
         eyebrow="TASK 05"
         title="Xác nhận đặt hàng"
-        description="Rà soát giỏ hàng trước khi tạo đơn xem trước."
+        description="Nhập thông tin nhận hàng và rà soát giỏ hàng trước khi tạo đơn."
       />
       {items.length === 0 ? (
         <EmptyState
           title="Chưa có sản phẩm để xác nhận"
-          description="Giỏ hàng trống hoặc dữ liệu demo đã được dùng để tạo đơn."
+          description="Giỏ hàng trống hoặc đơn hàng đã được tạo."
           actionLabel="Quay lại giỏ hàng"
           onAction={() => onNavigate('/cart')}
         />
       ) : (
-        <>
-          <div className="task05-checkout-note">
-            Bản xem trước không yêu cầu thông tin giao hàng và không thực hiện thanh toán.
-          </div>
+        <form onSubmit={handleSubmit}>
           <div className="task05-layout">
-            <section className="task05-card" aria-label="Sản phẩm cần xác nhận">
+            <section className="task05-card" aria-label="Thông tin giao hàng và sản phẩm">
+              <h2 className="task05-section-title">Thông tin giao hàng</h2>
+              <div className="task05-form-fields" style={{ display: 'grid', gap: '12px', marginBottom: '20px' }}>
+                <label>
+                  Họ và tên người nhận
+                  <input required value={shippingName} onChange={e => setShippingName(e.target.value)} placeholder="Nguyễn Văn A" />
+                </label>
+                <label>
+                  Số điện thoại
+                  <input required value={shippingPhone} onChange={e => setShippingPhone(e.target.value)} placeholder="0901234567" />
+                </label>
+                <label>
+                  Địa chỉ giao hàng
+                  <input required value={shippingAddress} onChange={e => setShippingAddress(e.target.value)} placeholder="123 Lê Lợi, Quận 1, TP.HCM" />
+                </label>
+                <label>
+                  Ghi chú (tùy chọn)
+                  <input value={note} onChange={e => setNote(e.target.value)} placeholder="Giao giờ hành chính" />
+                </label>
+              </div>
               <h2 className="task05-section-title">Sản phẩm</h2>
               <OrderItems items={items} />
-              <button className="task05-button task05-button-quiet" onClick={() => onNavigate('/cart')}>
+              <button type="button" className="task05-button task05-button-quiet" onClick={() => onNavigate('/cart')}>
                 Quay lại giỏ hàng
               </button>
             </section>
             <TotalSummary
               items={items}
-              actionLabel="Tạo đơn demo"
-              onAction={onConfirm}
-              note="Đơn demo chỉ tồn tại trong phiên trình duyệt; chưa gửi đến Backend."
+              actionType="submit"
+              actionLabel={submitting ? 'Đang tạo đơn...' : 'Xác nhận tạo đơn'}
+              actionDisabled={submitting}
+              note="Tổng tiền được tính lại 100% ở máy chủ. Bước thanh toán Stripe sẽ do gói 06 xử lý."
             />
           </div>
-        </>
+        </form>
       )}
     </main>
   );

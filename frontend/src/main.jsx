@@ -6,6 +6,7 @@ import './task05/styles.css';
 import './auth.css';
 import './auth-status.css';
 import { AuthPage, AuthStatus, OAuthCallbackPage } from './AuthPage.jsx';
+import { TOKEN_KEY, apiRequest } from './apiClient.js';
 import {
   CartPage,
   CheckoutPage,
@@ -60,6 +61,7 @@ function toStorefrontProduct(product) {
 
   return {
     ...product,
+    databaseId: Number.isInteger(Number(product.id)) ? Number(product.id) : null,
     id: product.slug || String(product.id),
     category: category?.name || 'Sản phẩm',
     price: hasDiscount ? product.discount_price : product.price,
@@ -302,6 +304,67 @@ function App() {
   const [products, setProducts] = useState(() => mockProducts.map(toStorefrontProduct));
   const [cartItems, setCartItems] = useState(createDemoCart);
   const [orders, setOrders] = useState(createDemoOrders);
+  const [submittingOrder, setSubmittingOrder] = useState(false);
+
+  const mapCartItems = apiItems => (apiItems || []).map(item => ({
+    id: item.id,
+    productId: item.product_id,
+    name: item.name,
+    category: item.category || 'Sản phẩm',
+    unitPrice: item.unit_price,
+    quantity: item.quantity,
+    availableQuantity: item.available_quantity ?? item.quantity,
+  }));
+
+  const mapOrder = order => ({
+    id: String(order.id),
+    code: order.order_code,
+    status: order.status,
+    totalAmount: order.total_amount,
+    createdAt: order.created_at ? new Date(order.created_at).toLocaleString('vi-VN') : '',
+    shippingName: order.shipping_name,
+    shippingPhone: order.shipping_phone,
+    shippingAddress: order.shipping_address,
+    items: (order.items || []).map(item => ({
+      id: item.id,
+      name: item.product_name,
+      unitPrice: item.unit_price,
+      quantity: item.quantity,
+    })),
+  });
+
+  useEffect(() => {
+    let active = true;
+    const syncAccountData = () => {
+      const token = sessionStorage.getItem(TOKEN_KEY);
+      if (!token) {
+        if (active) {
+          setCartItems([]);
+          setOrders([]);
+        }
+        return;
+      }
+      Promise.all([
+        apiRequest('/api/cart').then(r => (r.ok ? r.json() : null)),
+        apiRequest('/api/orders').then(r => (r.ok ? r.json() : null)),
+      ])
+        .then(([cartData, ordersData]) => {
+          if (!active) return;
+          if (cartData?.items) setCartItems(mapCartItems(cartData.items));
+          if (ordersData?.orders) setOrders(ordersData.orders.map(mapOrder));
+        })
+        .catch(() => {});
+    };
+
+    syncAccountData();
+    window.addEventListener('shop:auth-expired', syncAccountData);
+    window.addEventListener('storage', syncAccountData);
+    return () => {
+      active = false;
+      window.removeEventListener('shop:auth-expired', syncAccountData);
+      window.removeEventListener('storage', syncAccountData);
+    };
+  }, [route]);
   useEffect(() => { const pop = () => { setRoute(location.pathname); setSelected(new URLSearchParams(location.search).get('product')); }; window.addEventListener('popstate', pop); return () => window.removeEventListener('popstate', pop); }, []);
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(''), 3800); return () => clearTimeout(timer); }, [toast]);
   useEffect(() => {
@@ -325,7 +388,27 @@ function App() {
   const home = () => navigate('/');
   const open = item => { history.pushState({}, '', `/?product=${encodeURIComponent(item.id)}`); setRoute('/'); setSelected(item.id); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const updateSearch = value => { setSearch(value); if (selected) home(); };
-  const addToCart = (item, quantity = 1) => {
+  const addToCart = async (item, quantity = 1) => {
+    const token = sessionStorage.getItem(TOKEN_KEY);
+    if (token && item.databaseId) {
+      try {
+        const response = await apiRequest('/api/cart/items', {
+          method: 'POST',
+          body: { product_id: item.databaseId, quantity },
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          setToast(data.message || 'Không thể thêm sản phẩm vào giỏ hàng.');
+          return;
+        }
+        setCartItems(mapCartItems(data.items));
+        setToast(`Đã thêm ${quantity} ${item.name} vào giỏ hàng.`);
+      } catch {
+        setToast('Không thể kết nối máy chủ giỏ hàng.');
+      }
+      return;
+    }
+
     const updatedItems = addDemoCartItem(cartItems, item, quantity);
     if (updatedItems === cartItems) {
       setToast(item.stock > 0
@@ -340,18 +423,77 @@ function App() {
     setCartItems(updatedItems);
     setToast(`Đã thêm ${addedQuantity} ${item.name} vào giỏ hàng demo.`);
   };
-  const updateQuantity = (id, quantity) => setCartItems(items => items.map(item => (
-    item.id === id
-      ? { ...item, quantity: Math.min(item.availableQuantity, Math.max(1, quantity)) }
-      : item
-  )));
-  const removeCartItem = id => setCartItems(items => items.filter(item => item.id !== id));
-  const confirmDemoOrder = () => {
+  const updateQuantity = async (id, quantity) => {
+    const token = sessionStorage.getItem(TOKEN_KEY);
+    if (token) {
+      try {
+        const response = await apiRequest(`/api/cart/items/${id}`, {
+          method: 'PATCH',
+          body: { quantity },
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          setToast(data.message || 'Không thể cập nhật số lượng.');
+          return;
+        }
+        setCartItems(mapCartItems(data.items));
+      } catch {
+        setToast('Không thể cập nhật giỏ hàng.');
+      }
+      return;
+    }
+    setCartItems(items => items.map(item => (
+      item.id === id
+        ? { ...item, quantity: Math.min(item.availableQuantity, Math.max(1, quantity)) }
+        : item
+    )));
+  };
+  const removeCartItem = async id => {
+    const token = sessionStorage.getItem(TOKEN_KEY);
+    if (token) {
+      try {
+        const response = await apiRequest(`/api/cart/items/${id}`, { method: 'DELETE' });
+        const data = await response.json();
+        if (response.ok) setCartItems(mapCartItems(data.items));
+      } catch {
+        setToast('Không thể xóa sản phẩm khỏi giỏ.');
+      }
+      return;
+    }
+    setCartItems(items => items.filter(item => item.id !== id));
+  };
+  const confirmOrder = async shippingInfo => {
     if (cartItems.length === 0) return;
+    const token = sessionStorage.getItem(TOKEN_KEY);
+    if (token) {
+      setSubmittingOrder(true);
+      try {
+        const response = await apiRequest('/api/orders', {
+          method: 'POST',
+          body: shippingInfo,
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          setToast(data.message || 'Không thể tạo đơn hàng.');
+          return;
+        }
+        const created = mapOrder(data.order);
+        setOrders(current => [created, ...current]);
+        setCartItems([]);
+        setToast(`Đã tạo đơn ${created.code} (chờ thanh toán).`);
+        navigate(`/orders/${encodeURIComponent(created.id)}`);
+      } catch {
+        setToast('Lỗi kết nối khi tạo đơn hàng.');
+      } finally {
+        setSubmittingOrder(false);
+      }
+      return;
+    }
+
     const order = createDemoOrder(cartItems);
     setOrders(current => [order, ...current]);
     setCartItems([]);
-    setToast('Đơn demo chỉ được lưu trong bộ nhớ trình duyệt; chưa gửi đến Backend.');
+    setToast('Đơn demo chỉ được lưu trong bộ nhớ trình duyệt; đăng nhập để lưu vào hệ thống.');
     navigate(`/orders/${encodeURIComponent(order.id)}`);
   };
   const orderDetailMatch = route.match(/^\/orders\/([^/]+)$/);
@@ -359,7 +501,7 @@ function App() {
   if (route === '/cart') {
     task05Page = <CartPage items={cartItems} onChangeQuantity={updateQuantity} onRemove={removeCartItem} onNavigate={navigate} />;
   } else if (route === '/checkout') {
-    task05Page = <CheckoutPage items={cartItems} onNavigate={navigate} onConfirm={confirmDemoOrder} />;
+    task05Page = <CheckoutPage items={cartItems} onNavigate={navigate} onConfirm={confirmOrder} submitting={submittingOrder} />;
   } else if (route === '/orders') {
     task05Page = <OrderHistoryPage orders={orders} onOpenOrder={id => navigate(`/orders/${encodeURIComponent(id)}`)} onNavigate={navigate} />;
   } else if (orderDetailMatch) {
