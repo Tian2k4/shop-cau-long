@@ -2,7 +2,7 @@
 
 ID: 2026-12-26-auth-role-nguyenthihang
 Status: in_progress
-Git: local_only
+Git: pushed
 Owner: Nguyễn Thị Hằng
 Last Updated: 2026-12-31
 
