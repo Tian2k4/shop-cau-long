@@ -1,10 +1,10 @@
 # Implementation Status: Đăng nhập và phân quyền theo task 02
 
 ID: 2026-12-26-auth-role-nguyenthihang
-Status: completed
+Status: in_progress
 Git: local_only
 Owner: Nguyễn Thị Hằng
-Last Updated: 2026-12-26
+Last Updated: 2026-12-31
 
 ## Completed
 - Đọc task 02.01–02.08 từ workbook được người dùng đính kèm.
@@ -30,7 +30,9 @@ Last Updated: 2026-12-26
 - Rà soát bàn giao ngày 26/12/2026: làm rõ thông báo email đã có tài khoản để không hứa hẹn tính năng liên kết OAuth chưa triển khai.
 
 ## In Progress
-- Không còn hạng mục code local nào đang dở dang.
+- OAuth live Google/Facebook chưa xác minh vì chưa có credentials và callback test.
+- Middleware role cùng `/api/v1/admin/session` đã kiểm tra 401/403; cần gắn vào các API CRUD Admin khi gói 03 tích hợp.
+- Chờ review task 02 qua PR.
 
 ## Blocked
 - OAuth live verification cần OAuth client IDs/secrets và callback registration từ nhóm; mock tests và unconfigured fallback redirect đã qua kiểm tra.
@@ -46,6 +48,10 @@ Last Updated: 2026-12-26
 | `corepack pnpm build` | PASS | Vite build hoàn tất (19 modules, 341 ms). |
 | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\check.ps1` (chạy lại 26/12/2026) | PASS | PHP syntax 39 files; Composer valid; 20/20 tests, 90 assertions; notes consistency pass. |
 | `corepack pnpm build` tại `frontend/` (chạy lại 26/12/2026) | PASS | Vite build hoàn tất (19 modules, 364 ms). |
+| Đồng bộ `origin/main` ngày 31/12/2026 | PASS | Giữ route giỏ/đơn và giao diện mới từ main; giải quyết conflict `routes/api.php` và `frontend/src/main.jsx` theo bản main đã có Auth. |
+| `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\check.ps1` sau đồng bộ main | PASS | 49 file PHP syntax; Composer valid; 22/22 tests, 111 assertions; notes consistency (16 proposals, 0 bugs). |
+| `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\notes-index.ps1 -Check` sau đồng bộ main | PASS | 16 proposals, 0 bugs. |
+| `corepack pnpm build` tại `frontend/` sau đồng bộ main | PASS | Vite build hoàn tất (23 modules, 356 ms). |
 | `php artisan route:list --path=api/v1` | PASS | Hiện 7 route API auth/admin/OAuth; `admin/session` trỏ tới `AuthController@adminSession`. |
 | `php artisan route:list --path=api/v1/auth/oauth` | PASS | Có redirect và callback route OAuth cho provider được whitelist trong controller (Google/Facebook). |
 | PostgreSQL migration & health live (`http://127.0.0.1:5173/api/health`) | PASS | `shop-cau-long-postgres-1` healthy (`127.0.0.1:5433`), đủ 5 migrations và cột `users.avatar`; `/api/health` trả `200 {"status":"ok","database":"connected"}`. |
@@ -65,4 +71,5 @@ Last Updated: 2026-12-26
 
 ## Next Actions
 - Điền `GOOGLE_CLIENT_ID`/`SECRET` và `FACEBOOK_CLIENT_ID`/`SECRET` vào `app-web/.env` khi nhóm có ứng dụng thử nghiệm để kiểm tra OAuth live.
-- Người phụ trách xem lại code/API, sau đó bàn giao task 03/04/05 dùng Bearer và role middleware.
+- Tạo PR `NguyenThiHang` → `main`; chờ nhóm review.
+- Gắn `role:admin` vào API CRUD khi gói 03 tích hợp.
