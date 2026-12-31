@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { mockCategories, mockProducts } from './data/mockProducts.js';
 import './styles.css';
 import './task05/styles.css';
+import './task06/styles.css';
 import './auth.css';
 import './auth-status.css';
 import { AuthPage, AuthStatus, OAuthCallbackPage } from './AuthPage.jsx';
@@ -19,6 +20,7 @@ import {
   createDemoOrder,
   createDemoOrders,
 } from './task05/mockData.js';
+import { PaymentResultPage } from './task06/PaymentResultPage.jsx';
 
 const categories = ['Tất cả', ...mockCategories.map(category => category.name)];
 const artworkByCategory = {
@@ -505,7 +507,9 @@ function App() {
   };
   const orderDetailMatch = route.match(/^\/orders\/([^/]+)$/);
   let task05Page = null;
-  if (route === '/cart') {
+  if (route === '/payment/result') {
+    task05Page = <PaymentResultPage />;
+  } else if (route === '/cart') {
     task05Page = <CartPage items={cartItems} onChangeQuantity={updateQuantity} onRemove={removeCartItem} onNavigate={navigate} />;
   } else if (route === '/checkout') {
     task05Page = <CheckoutPage items={cartItems} onNavigate={navigate} onConfirm={confirmOrder} submitting={submittingOrder} />;
