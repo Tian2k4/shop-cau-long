@@ -12,8 +12,11 @@ class Order extends Model
     use HasFactory;
 
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_PAID = 'paid';
+
     public const STATUS_CANCELLED = 'cancelled';
+
     public const STATUS_FAILED = 'failed';
 
     protected $fillable = [
@@ -31,6 +34,7 @@ class Order extends Model
     {
         return [
             'total_amount' => 'integer',
+            'paid_at' => 'datetime',
         ];
     }
 
@@ -42,5 +46,15 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function stripeWebhookEvents(): HasMany
+    {
+        return $this->hasMany(StripeWebhookEvent::class);
     }
 }
