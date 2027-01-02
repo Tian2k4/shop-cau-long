@@ -37,7 +37,11 @@ export function AuthPage({ mode = 'login' }) {
     try {
       const payload = await authRequest(registering ? 'register' : 'login', values);
       sessionStorage.setItem(TOKEN_KEY, payload.access_token);
-      window.location.assign('/');
+      const requestedNext = new URLSearchParams(window.location.search).get('next');
+      const next = requestedNext && requestedNext.startsWith('/') && !requestedNext.startsWith('//')
+        ? requestedNext
+        : '/';
+      window.location.assign(next);
     } catch (requestError) {
       setFieldErrors(requestError.fieldErrors || {});
       setError(requestError.message);

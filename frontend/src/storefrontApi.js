@@ -53,8 +53,8 @@ function collectionRows(payload, name) {
 
 function paginationFrom(payload, page, rowCount) {
   const meta = payload?.meta || payload?.data?.meta || {};
-  const currentPage = Number(meta.current_page ?? page) || page;
-  const lastPage = Number(meta.last_page ?? meta.lastPage ?? 1) || 1;
+  const currentPage = Number(meta.current_page ?? meta.currentPage ?? payload?.current_page ?? payload?.currentPage ?? payload?.data?.current_page ?? page) || page;
+  const lastPage = Number(meta.last_page ?? meta.lastPage ?? payload?.last_page ?? payload?.lastPage ?? payload?.data?.last_page ?? payload?.data?.lastPage ?? 1) || 1;
   const total = Number(meta.total ?? payload?.total ?? payload?.data?.total ?? rowCount) || 0;
   return { currentPage, lastPage, total };
 }

@@ -104,7 +104,7 @@ function ItemRows({ items, editable = false, onChangeQuantity, onRemove }) {
   );
 }
 
-function TotalSummary({ items, actionLabel, onAction, actionDisabled = false, actionType = 'button', note }) {
+function TotalSummary({ items, actionLabel, onAction, actionDisabled = false, actionType = 'button', note, isDemo = true }) {
   const total = getItemsTotal(items);
 
   return (
@@ -115,10 +115,10 @@ function TotalSummary({ items, actionLabel, onAction, actionDisabled = false, ac
         <strong>{formatMoney(total)}</strong>
       </div>
       <div className="task05-summary-row task05-summary-total">
-        <span>Tổng cộng (demo)</span>
+        <span>{isDemo ? 'Tổng cộng (demo)' : 'Tổng cộng'}</span>
         <strong>{formatMoney(total)}</strong>
       </div>
-      <p className="task05-summary-note">{note || 'Phí giao hàng chưa được tính trong bản xem trước.'}</p>
+      <p className="task05-summary-note">{note || (isDemo ? 'Phí giao hàng chưa được tính trong bản xem trước.' : 'Phí giao hàng chưa được tính.')}</p>
       {actionLabel && (
         <button
           type={actionType}
@@ -149,10 +149,10 @@ function OrderItems({ items }) {
   return <ItemRows items={items} />;
 }
 
-export function CartPage({ items, onChangeQuantity, onRemove, onNavigate }) {
+export function CartPage({ items, onChangeQuantity, onRemove, onNavigate, isDemo = true }) {
   return (
     <main className="container task05-page">
-      <DemoNotice />
+      {isDemo && <DemoNotice />}
       <PageHeading
         eyebrow="TASK 05"
         title="Giỏ hàng"
@@ -182,6 +182,7 @@ export function CartPage({ items, onChangeQuantity, onRemove, onNavigate }) {
           </section>
           <TotalSummary
             items={items}
+            isDemo={isDemo}
             actionLabel="Tiếp tục xác nhận"
             actionDisabled={items.length === 0}
             onAction={() => onNavigate('/checkout')}
