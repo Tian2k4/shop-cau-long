@@ -28,12 +28,13 @@ class OrderController extends Controller
         $validated = $request->validate([
             'shipping_name' => ['required', 'string', 'max:255'],
             'shipping_phone' => ['required', 'string', 'max:30'],
-            'shipping_address' => ['required', 'string', 'max:500'],
+            'shipping_address' => ['required', 'string', 'max:255'],
             'note' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $order = DB::transaction(function () use ($request, $validated) {
             $cart = Cart::where('user_id', $request->user()->id)
+                ->lockForUpdate()
                 ->with('items')
                 ->first();
 
@@ -45,6 +46,7 @@ class OrderController extends Controller
 
             $productIds = $cart->items->pluck('product_id')->all();
             $products = Product::whereIn('id', $productIds)
+                ->orderBy('id')
                 ->lockForUpdate()
                 ->get()
                 ->keyBy('id');
@@ -55,19 +57,21 @@ class OrderController extends Controller
             foreach ($cart->items as $cartItem) {
                 $product = $products->get($cartItem->product_id);
 
-                if (! $product || $product->stock < $cartItem->quantity) {
+                if (! $product || ! $product->is_active || $product->stock < $cartItem->quantity) {
                     throw ValidationException::withMessages([
                         'cart' => ["Sản phẩm {$product?->name} không đủ tồn kho."],
                     ]);
                 }
 
-                $lineTotal = $product->price * $cartItem->quantity;
+                $unitPrice = $product->sellingPrice();
+                $lineTotal = $unitPrice * $cartItem->quantity;
                 $totalAmount += $lineTotal;
+                $product->decrement('stock', $cartItem->quantity);
 
                 $orderItemsData[] = [
                     'product_id' => $product->id,
                     'product_name' => $product->name,
-                    'unit_price' => $product->price,
+                    'unit_price' => $unitPrice,
                     'quantity' => $cartItem->quantity,
                 ];
             }
@@ -76,6 +80,7 @@ class OrderController extends Controller
                 'user_id' => $request->user()->id,
                 'order_code' => $this->generateOrderCode(),
                 'status' => Order::STATUS_PENDING,
+                'stock_reserved' => true,
                 'total_amount' => $totalAmount,
                 'shipping_name' => $validated['shipping_name'],
                 'shipping_phone' => $validated['shipping_phone'],
@@ -103,6 +108,6 @@ class OrderController extends Controller
 
     private function generateOrderCode(): string
     {
-        return 'ORD-' . now()->format('Ymd') . '-' . strtoupper(Str::random(6));
+        return 'ORD-'.now()->format('Ymd').'-'.strtoupper(Str::random(6));
     }
 }

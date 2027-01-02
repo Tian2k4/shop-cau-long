@@ -23,6 +23,7 @@ class Payment extends Model
     protected $fillable = [
         'order_id',
         'stripe_session_id',
+        'checkout_url',
         'stripe_payment_intent_id',
         'amount',
         'currency',

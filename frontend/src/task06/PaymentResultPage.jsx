@@ -23,6 +23,7 @@ export function PaymentResultPage() {
   const query = new URLSearchParams(window.location.search);
   const orderId = query.get('order_id');
   const sessionId = query.get('session_id');
+  const returnedFromCancel = query.get('cancelled') === '1';
   const currentUrl = `${window.location.pathname}${window.location.search}`;
   const loginUrl = `/login?next=${encodeURIComponent(currentUrl)}`;
   const [result, setResult] = useState(null);
@@ -47,7 +48,7 @@ export function PaymentResultPage() {
       setError('');
       try {
         const response = await apiRequest(statusUrl, {
-          loginRedirect: loginUrl,
+          loginRedirect: currentUrl,
         });
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(payload.message || 'Không thể đọc trạng thái thanh toán.');
@@ -84,12 +85,17 @@ export function PaymentResultPage() {
   const payment = result?.payment;
   const state = order?.status === 'paid' ? 'paid' : payment?.status || order?.status || 'pending';
   const copy = statusCopy[state] || statusCopy.pending;
+  const returnedWithoutConfirmation = returnedFromCancel && state === 'pending' && Boolean(order);
 
   return <main className="container task06-result">
     <section className={`task06-result-card task06-result-${state}`} aria-live="polite">
       <span className="eyebrow">KẾT QUẢ THANH TOÁN</span>
-      <h1>{loading && !order ? 'Đang tải trạng thái đơn hàng…' : copy.title}</h1>
-      <p>{error || copy.detail}</p>
+      <h1>{error && !order ? 'Không tải được trạng thái thanh toán'
+        : loading && !order ? 'Đang tải trạng thái đơn hàng…'
+          : returnedWithoutConfirmation ? 'Bạn đã quay lại từ trang thanh toán' : copy.title}</h1>
+      <p>{error || (returnedWithoutConfirmation
+        ? 'Đơn hàng vẫn đang chờ máy chủ xác nhận. Bạn có thể mở lại phiên từ chi tiết đơn.'
+        : copy.detail)}</p>
       {order && <dl className="task06-result-details">
         <div><dt>Mã đơn</dt><dd>{order.order_code}</dd></div>
         <div><dt>Tổng tiền</dt><dd>{money(order.total_amount)}</dd></div>

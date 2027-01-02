@@ -1,14 +1,6 @@
 import { useState } from 'react';
 import { formatMoney, getItemsTotal } from './mockData.js';
 
-function DemoNotice() {
-  return (
-    <p className="task05-demo-notice" role="note">
-      Bản xem trước Task 05 · Dữ liệu mock trong trình duyệt, chưa kết nối API hoặc lưu Database.
-    </p>
-  );
-}
-
 function PageHeading({ eyebrow, title, description, children }) {
   return (
     <div className="task05-heading">
@@ -38,7 +30,7 @@ function EmptyState({ title, description, actionLabel, onAction }) {
 function ProductPlaceholder({ item }) {
   return (
     <div className="task05-product-placeholder" role="img" aria-label={`Ảnh minh họa ${item.name}`}>
-      <span>{item.category || 'Sản phẩm demo'}</span>
+      <span>{item.category || 'Sản phẩm'}</span>
     </div>
   );
 }
@@ -76,7 +68,7 @@ function ItemRows({ items, editable = false, onChangeQuantity, onRemove }) {
           <div className="task05-item-main">
             <div className="task05-item-heading">
               <div>
-                <span className="task05-item-category">{item.category || 'Sản phẩm demo'}</span>
+                <span className="task05-item-category">{item.category || 'Sản phẩm'}</span>
                 <h3>{item.name}</h3>
               </div>
               {editable && (
@@ -115,7 +107,7 @@ function TotalSummary({ items, actionLabel, onAction, actionDisabled = false, ac
         <strong>{formatMoney(total)}</strong>
       </div>
       <div className="task05-summary-row task05-summary-total">
-        <span>Tổng cộng (demo)</span>
+        <span>Tổng cộng</span>
         <strong>{formatMoney(total)}</strong>
       </div>
       <p className="task05-summary-note">{note || 'Phí giao hàng chưa được tính trong bản xem trước.'}</p>
@@ -152,7 +144,6 @@ function OrderItems({ items }) {
 export function CartPage({ items, onChangeQuantity, onRemove, onNavigate }) {
   return (
     <main className="container task05-page">
-      <DemoNotice />
       <PageHeading
         eyebrow="TASK 05"
         title="Giỏ hàng"
@@ -268,11 +259,10 @@ export function CheckoutPage({ items, onNavigate, onConfirm, submitting = false 
 export function OrderHistoryPage({ orders, onOpenOrder, onNavigate }) {
   return (
     <main className="container task05-page">
-      <DemoNotice />
       <PageHeading
         eyebrow="TASK 05"
         title="Lịch sử đơn hàng"
-        description="Các đơn dưới đây là dữ liệu minh họa, chưa gắn với tài khoản."
+        description="Đơn hàng được tải từ tài khoản của bạn."
       >
         <button className="task05-button task05-button-quiet" onClick={() => onNavigate('/cart')}>
           Mở giỏ hàng
@@ -291,10 +281,10 @@ export function OrderHistoryPage({ orders, onOpenOrder, onNavigate }) {
             <article className="task05-order-card" key={order.id}>
               <div className="task05-order-card-top">
                 <div>
-                  <span className="task05-item-category">MÃ ĐƠN (DEMO)</span>
-                  <h2>{order.id}</h2>
+                  <span className="task05-item-category">MÃ ĐƠN</span>
+                  <h2>{order.code || order.id}</h2>
                   <time dateTime={order.createdAt}>
-                    {new Date(order.createdAt).toLocaleString('vi-VN')}
+                    {order.createdAt ? new Date(order.createdAt).toLocaleString('vi-VN') : '—'}
                   </time>
                 </div>
                 <OrderStatusBadge status={order.status} />
@@ -317,14 +307,13 @@ export function OrderHistoryPage({ orders, onOpenOrder, onNavigate }) {
   );
 }
 
-export function OrderDetailPage({ order, onNavigate }) {
+export function OrderDetailPage({ order, onNavigate, onCheckout, checkoutLoading = false }) {
   if (!order) {
     return (
       <main className="container task05-page">
-        <DemoNotice />
         <EmptyState
-          title="Không tìm thấy đơn demo"
-          description="Mã đơn này không có trong dữ liệu xem trước hiện tại."
+          title="Đang tải hoặc không tìm thấy đơn hàng"
+          description="Đơn hàng chỉ hiển thị khi thuộc tài khoản đang đăng nhập."
           actionLabel="Về lịch sử đơn hàng"
           onAction={() => onNavigate('/orders')}
         />
@@ -332,15 +321,21 @@ export function OrderDetailPage({ order, onNavigate }) {
     );
   }
 
-  const total = order.total ?? getItemsTotal(order.items);
+  const total = order.totalAmount ?? order.total ?? getItemsTotal(order.items);
+  const statusLabels = {
+    pending: ['Chờ thanh toán', 'Đơn hàng đã tạo và đang chờ thanh toán.'],
+    paid: ['Đã thanh toán', 'Máy chủ đã xác nhận thanh toán thành công.'],
+    cancelled: ['Đã hủy', 'Phiên thanh toán đã kết thúc hoặc hết hạn.'],
+    failed: ['Thanh toán thất bại', 'Thanh toán chưa hoàn tất.'],
+  };
+  const [statusTitle, statusDescription] = statusLabels[order.status] || [order.status, 'Trạng thái đơn hàng hiện tại.'];
 
   return (
     <main className="container task05-page">
-      <DemoNotice />
       <PageHeading
-        eyebrow="CHI TIẾT ĐƠN DEMO"
-        title={order.id}
-        description={`Ngày tạo: ${new Date(order.createdAt).toLocaleString('vi-VN')}`}
+        eyebrow="CHI TIẾT ĐƠN HÀNG"
+        title={order.code || order.id}
+        description={order.createdAt ? `Ngày tạo: ${new Date(order.createdAt).toLocaleString('vi-VN')}` : ''}
       >
         <button className="task05-button task05-button-quiet" onClick={() => onNavigate('/orders')}>
           Lịch sử đơn hàng
@@ -349,16 +344,28 @@ export function OrderDetailPage({ order, onNavigate }) {
       <section className="task05-order-status-panel">
         <div>
           <span className="task05-item-category">TRẠNG THÁI ĐƠN</span>
-          <h2>Chờ thanh toán</h2>
-          <p>Trạng thái minh họa; chưa kết nối quy trình thanh toán.</p>
+          <h2>{statusTitle}</h2>
+          <p>{statusDescription}</p>
         </div>
         <OrderStatusBadge status={order.status} />
       </section>
+      {order.status === 'pending' && (
+        <p className="task05-checkout-note">
+          <button
+            type="button"
+            className="task05-button task05-button-primary"
+            disabled={checkoutLoading}
+            onClick={() => onCheckout(order.id)}
+          >
+            {checkoutLoading ? 'Đang mở thanh toán...' : 'Thanh toán bằng Stripe test'}
+          </button>
+        </p>
+      )}
       <section className="task05-card task05-detail-card">
         <h2 className="task05-section-title">Sản phẩm trong đơn</h2>
         <OrderItems items={order.items} />
         <div className="task05-detail-total">
-          <span>Tổng cộng (demo)</span>
+          <span>Tổng cộng</span>
           <strong>{formatMoney(total)}</strong>
         </div>
       </section>

@@ -28,6 +28,7 @@ class Order extends Model
         'shipping_phone',
         'shipping_address',
         'note',
+        'stock_reserved',
     ];
 
     protected function casts(): array
@@ -35,6 +36,9 @@ class Order extends Model
         return [
             'total_amount' => 'integer',
             'paid_at' => 'datetime',
+            'stock_reserved' => 'boolean',
+            'email_sent_at' => 'datetime',
+            'confirmation_pending_at' => 'datetime',
         ];
     }
 

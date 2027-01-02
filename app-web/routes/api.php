@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\OrderController;
@@ -13,6 +14,17 @@ Route::get('/health', HealthController::class);
 Route::post('/v1/payments/stripe/webhook', StripeWebhookController::class)->name('api.v1.payments.stripe.webhook');
 
 Route::prefix('v1')->group(function (): void {
+    Route::get('/categories', [CatalogController::class, 'categories']);
+    Route::get('/products', [CatalogController::class, 'products']);
+    Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function (): void {
+        Route::get('/products', [CatalogController::class, 'adminProducts']);
+        Route::post('/products', [CatalogController::class, 'saveProduct']);
+        Route::patch('/products/{product}', [CatalogController::class, 'saveProduct']);
+        Route::delete('/products/{product}', [CatalogController::class, 'deleteProduct']);
+        Route::post('/categories', [CatalogController::class, 'saveCategory']);
+        Route::patch('/categories/{category}', [CatalogController::class, 'saveCategory']);
+        Route::delete('/categories/{category}', [CatalogController::class, 'deleteCategory']);
+    });
     Route::prefix('auth')->name('api.v1.auth.')->controller(AuthController::class)->group(function (): void {
         Route::post('/register', 'register')->middleware('throttle:6,1')->name('register');
         Route::post('/login', 'login')->middleware('throttle:6,1')->name('login');

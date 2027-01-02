@@ -55,8 +55,11 @@ class CheckoutController extends Controller
                 return ['error' => 'order_not_pending'];
             }
 
-            if ($lockedOrder->payments()->where('status', Payment::STATUS_PENDING)->exists()) {
-                return ['error' => 'payment_in_progress'];
+            $pending = $lockedOrder->payments()->where('status', Payment::STATUS_PENDING)->first();
+            if ($pending) {
+                return $pending->checkout_url
+                    ? ['existing' => $pending]
+                    : ['payment' => $pending];
             }
 
             return ['payment' => $lockedOrder->payments()->create([
@@ -70,8 +73,12 @@ class CheckoutController extends Controller
             return response()->json(['message' => 'Đơn hàng không còn ở trạng thái chờ thanh toán.'], 409);
         }
 
-        if (($attempt['error'] ?? null) === 'payment_in_progress') {
-            return response()->json(['message' => 'Đơn hàng đang có một phiên thanh toán chờ xử lý.'], 409);
+        if (isset($attempt['existing'])) {
+            return response()->json([
+                'payment_id' => $attempt['existing']->getKey(),
+                'checkout_url' => $attempt['existing']->checkout_url,
+                'order_code' => $order->order_code,
+            ]);
         }
 
         /** @var Payment $payment */
@@ -80,8 +87,8 @@ class CheckoutController extends Controller
         try {
             $session = $stripe->createSession($order, $payment);
         } catch (Throwable) {
-            $payment->forceFill(['status' => Payment::STATUS_FAILED])->save();
-
+            // The remote session may have been created before a network timeout.
+            // Retrying the same payment uses the same Stripe idempotency key.
             Log::warning('Stripe Checkout Session creation failed.', [
                 'order_id' => $order->getKey(),
                 'payment_id' => $payment->getKey(),
@@ -90,7 +97,7 @@ class CheckoutController extends Controller
             return response()->json(['message' => 'Không thể khởi tạo phiên thanh toán. Vui lòng thử lại.'], 502);
         }
 
-        $payment->forceFill(['stripe_session_id' => $session['id']])->save();
+        $payment->forceFill(['stripe_session_id' => $session['id'], 'checkout_url' => $session['url']])->save();
 
         return response()->json([
             'payment_id' => $payment->getKey(),

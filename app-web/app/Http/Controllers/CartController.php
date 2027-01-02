@@ -25,6 +25,9 @@ class CartController extends Controller
         ]);
 
         $product = Product::findOrFail($validated['product_id']);
+        if (! $product->is_active) {
+            return response()->json(['message' => 'Sản phẩm đã ngừng bán.'], 422);
+        }
         $cart = $this->getOrCreateCart($request->user()->id);
 
         $existingItem = $cart->items()->where('product_id', $product->id)->first();
@@ -60,6 +63,9 @@ class CartController extends Controller
         ]);
 
         $product = $cartItem->product;
+        if (! $product->is_active) {
+            return response()->json(['message' => 'Sản phẩm đã ngừng bán.'], 422);
+        }
         if ($product->stock < 1 || $validated['quantity'] > $product->stock) {
             return response()->json([
                 'message' => 'Số lượng yêu cầu vượt quá tồn kho hiện tại.',
@@ -101,10 +107,10 @@ class CartController extends Controller
                 'product_id' => $item->product_id,
                 'name' => $product->name,
                 'category' => $product->category,
-                'unit_price' => $product->price,
+                'unit_price' => $product->sellingPrice(),
                 'quantity' => $item->quantity,
                 'available_quantity' => $product->stock,
-                'subtotal' => $product->price * $item->quantity,
+                'subtotal' => $product->sellingPrice() * $item->quantity,
             ];
         })->values();
 

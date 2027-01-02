@@ -2,16 +2,13 @@
 
 namespace App\Services;
 
-use App\Mail\OrderPaidConfirmation;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\Product;
 use App\Models\StripeWebhookEvent;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use RuntimeException;
-use Throwable;
 
 class StripeWebhookService
 {
@@ -122,7 +119,7 @@ class StripeWebhookService
         }
 
         if ($confirmationOrderId !== null) {
-            $this->sendPaymentConfirmation($confirmationOrderId);
+            app(OrderConfirmationService::class)->send($confirmationOrderId);
         }
 
         return false;
@@ -179,11 +176,12 @@ class StripeWebhookService
             return $this->markSucceeded($payment, $order);
         }
 
-        if ($payment->status === Payment::STATUS_PENDING) {
-            $payment->status = $eventType === 'checkout.session.expired'
-                ? Payment::STATUS_EXPIRED
-                : Payment::STATUS_FAILED;
+        if ($payment->status !== Payment::STATUS_PENDING || $order->status === Order::STATUS_PAID) {
+            return false;
         }
+        $payment->status = $eventType === 'checkout.session.expired'
+            ? Payment::STATUS_EXPIRED
+            : Payment::STATUS_FAILED;
         $payment->save();
 
         if ($order->status === Order::STATUS_PAID) {
@@ -199,6 +197,7 @@ class StripeWebhookService
             $order->status = $payment->status === Payment::STATUS_EXPIRED
                 ? Order::STATUS_CANCELLED
                 : Order::STATUS_FAILED;
+            self::releaseStock($order);
             $order->save();
         }
 
@@ -213,6 +212,7 @@ class StripeWebhookService
         if ($order->status !== Order::STATUS_PAID) {
             $order->status = Order::STATUS_PAID;
             $order->paid_at = now();
+            $order->confirmation_pending_at = now();
             $order->save();
 
             return true;
@@ -221,20 +221,14 @@ class StripeWebhookService
         return false;
     }
 
-    private function sendPaymentConfirmation(int $orderId): void
+    public static function releaseStock(Order $order): void
     {
-        $order = Order::query()->with(['items', 'user'])->find($orderId);
-        if (! $order || ! is_string($order->user?->email) || $order->user->email === '') {
+        if (! $order->stock_reserved) {
             return;
         }
-
-        try {
-            Mail::to($order->user->email)->send(new OrderPaidConfirmation($order));
-        } catch (Throwable $exception) {
-            Log::warning('Order payment confirmation email could not be sent.', [
-                'order_id' => $order->getKey(),
-                'reason' => $exception->getMessage(),
-            ]);
+        foreach ($order->items()->orderBy('product_id')->get() as $item) {
+            Product::whereKey($item->product_id)->increment('stock', $item->quantity);
         }
+        $order->stock_reserved = false;
     }
 }
