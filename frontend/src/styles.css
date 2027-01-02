@@ -14,3 +14,4 @@
 .product-badge-sale{background:#def4f1;color:#116457}
 .product-badge-out-of-stock{background:#b91c1c;color:#fff}
 @media(max-width:560px){.product-art{aspect-ratio:1}}
+.results-pagination{display:flex;align-items:center;justify-content:center;gap:14px;margin:24px 0 0;color:var(--muted);font-size:12px}.results-pagination button{min-height:36px;padding:7px 12px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--green);font:inherit;font-weight:700}.results-pagination button:disabled{color:#9aa8ad;cursor:not-allowed}
